@@ -34,6 +34,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check generated pages and preferences
+        run: npm test
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
