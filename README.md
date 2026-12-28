@@ -120,6 +120,10 @@ For each language and appearance, keep both Duo layouts in [public/assets](publi
 
 The download buttons use the original localized badges from [Apple’s marketing resources](https://developer.apple.com/app-store/marketing/guidelines/).
 
+On iPhone Duo, the website places the introduction and preview on opposite sides of the fold. The CSS uses [viewport segments](https://webkit.org/blog/18486/webkit-features-for-safari-27-1/) when available and adapts to window size when they are unavailable. Keep vertical sizing tied to the small viewport. Safari’s vertical segment coordinates change as the page scrolls.
+
+Check the closed display in both orientations, a narrow split window, book and tabletop poses, and both full-screen orientations. Switch the board and keypad, then rotate and fold without reloading. With Safari’s tab strip visible, follow the release link and confirm the number size controls stay reachable.
+
 Run `npm ci`, `npm run build` and `npm run preview` to check all four pages. Test the [release link](https://noa-sudoku.github.io/#whats-new) on a fresh visit, then try both devices, swap the Duo panels and check the number size controls, language switch and both themes. Merging to `main` runs the [Pages workflow](.github/workflows/deploy-pages.yml).
 
 ## Illustration Credits
