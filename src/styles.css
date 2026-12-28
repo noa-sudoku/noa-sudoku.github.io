@@ -14,7 +14,7 @@
   --text: #111827;
   --muted: #667085;
   --line: #e5eaf2;
-  --accent: #2f7df6;
+  --accent: #2164cf;
   --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
 }
 
@@ -44,7 +44,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
 }
 
@@ -78,7 +78,7 @@ img {
   width: min(1280px, calc(100% - 32px));
   margin: 0 auto;
   padding: 26px 0 0;
-  background: transparent;
+  background: var(--bg);
   pointer-events: none;
 }
 
@@ -104,6 +104,7 @@ img {
   width: 30px;
   height: 30px;
   border-radius: 7px;
+  box-shadow: 0 0 0 1px var(--line);
   object-fit: cover;
 }
 
@@ -364,14 +365,15 @@ img {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(360px, 0.82fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  column-gap: 60px;
-  row-gap: 22px;
+  align-content: center;
+  column-gap: 40px;
+  row-gap: 32px;
   width: min(1120px, calc(100% - 32px));
-  min-height: calc(100vh - 76px);
+  min-height: calc(100svh - 72px);
   margin: 0 auto;
-  padding: 58px 0 72px;
+  padding: 38px 0 54px;
 }
 
 .hero-copy {
@@ -379,7 +381,7 @@ img {
   grid-column: 1;
   grid-row: 1;
   gap: 18px;
-  align-content: center;
+  align-self: end;
   min-width: 0;
 }
 
@@ -388,7 +390,6 @@ img {
   color: var(--accent);
   font-size: 0.82rem;
   font-weight: 850;
-  text-transform: uppercase;
 }
 
 h1,
@@ -444,6 +445,7 @@ html[lang="ja"] .policy-item h2 {
   line-height: 1.16;
   font-weight: 850;
   word-break: keep-all;
+  text-wrap: balance;
 }
 
 .hero-body,
@@ -459,10 +461,24 @@ html[lang="ja"] .policy-item h2 {
 }
 
 .hero-body {
-  max-width: 520px;
+  max-width: 460px;
   margin-bottom: 4px;
   font-size: 1.08rem;
   line-height: 1.72;
+  text-wrap: pretty;
+}
+
+.release-link {
+  justify-self: start;
+  color: var(--accent);
+  font-size: 0.98rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.release-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .hero-download {
@@ -470,8 +486,8 @@ html[lang="ja"] .policy-item h2 {
   grid-column: 1;
   grid-row: 2;
   align-items: center;
-  gap: 52px;
-  margin-top: -4px;
+  gap: 28px;
+  align-self: start;
 }
 
 .app-store-badge {
@@ -507,20 +523,14 @@ html[lang="ja"] .policy-item h2 {
   display: grid;
   grid-column: 2;
   grid-row: 1 / span 2;
-  width: 100%;
-  max-width: 100%;
-  min-height: 650px;
-  align-items: center;
-  justify-items: center;
-  overflow: hidden;
-  background: transparent;
+  width: min(100%, 540px);
+  justify-self: center;
 }
 
 .device {
   position: relative;
-  width: min(310px, 62vw);
+  width: 60%;
   aspect-ratio: 1419 / 2796;
-  filter: none;
 }
 
 .device-main {
@@ -529,12 +539,10 @@ html[lang="ja"] .policy-item h2 {
 
 .device-secondary {
   position: absolute;
-  right: -18px;
-  bottom: 36px;
+  right: 0;
+  bottom: 6%;
   z-index: 1;
-  width: min(240px, 46vw);
-  opacity: 0.82;
-  transform: translateX(34%) scale(0.88);
+  width: 48%;
 }
 
 .device-screen {
@@ -570,7 +578,10 @@ html[lang="ja"] .policy-item h2 {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.86fr);
   gap: 64px;
   align-items: start;
+  align-content: center;
+  min-height: calc(100svh - 10rem);
   border-top: 1px solid var(--line);
+  scroll-margin-top: 76px;
 }
 
 .section-copy {
@@ -610,6 +621,7 @@ html[lang="ja"] .policy-item h2 {
 
 .section-more {
   display: inline-flex;
+  gap: 6px;
   justify-self: start;
   margin-top: 22px;
   color: var(--text);
@@ -643,7 +655,7 @@ html[lang="ja"] .policy-item h2 {
   border-bottom: 0;
 }
 
-.feature-list span {
+.feature-list article > span {
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 900;
@@ -660,6 +672,85 @@ html[lang="ja"] .policy-item h2 {
   color: var(--muted);
   line-height: 1.62;
   word-break: keep-all;
+}
+
+.number-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.number-cells,
+.number-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.number-cells {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: -apple-system, system-ui, sans-serif;
+  line-height: 40px;
+}
+
+.number-cells span {
+  width: 40px;
+}
+
+.number-cells span:nth-child(2) {
+  border-inline: 1px solid var(--line);
+  color: #1a59e6;
+  font-size: calc(1em * 0.5 / 0.54);
+}
+
+:root[data-theme="dark"] .number-cells span:nth-child(2) {
+  color: #6babff;
+}
+
+.number-options {
+  flex: 1 1 210px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line);
+}
+
+.number-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.number-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.number-options span {
+  display: block;
+  padding: 12px 4px;
+  border-radius: 9px;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+
+.number-options input:checked + span {
+  color: var(--accent);
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.number-options input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .document-page {
@@ -1180,12 +1271,10 @@ html[lang="ja"] .policy-item h2 {
     margin-top: -8px;
   }
 
-  .device-area {
-    min-height: 560px;
-  }
-
   .simple-section {
     grid-template-columns: 1fr;
+    min-height: calc(100svh - 5rem);
+    scroll-margin-top: 0;
   }
 
   .marketing-hero {
@@ -1239,8 +1328,16 @@ html[lang="ja"] .policy-item h2 {
   }
 
   .hero {
-    row-gap: 30px;
+    row-gap: 22px;
     padding: 42px 0 56px;
+  }
+
+  .hero-copy {
+    gap: 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.65rem, 13.5vw, 3.75rem);
   }
 
   .hero-body,
@@ -1260,22 +1357,6 @@ html[lang="ja"] .policy-item h2 {
 
   .hero-qr {
     display: none;
-  }
-
-  .device-area {
-    min-height: 520px;
-    justify-items: start;
-  }
-
-  .device {
-    width: min(286px, 76vw);
-  }
-
-  .device-secondary {
-    right: 0;
-    bottom: 24px;
-    width: min(210px, 54vw);
-    transform: translateX(18%) scale(0.82);
   }
 
   .section {
