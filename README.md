@@ -13,12 +13,19 @@ Noa Sudoku 공식 웹사이트입니다.
 
 Noa Sudoku는 광고 없이 스도쿠에만 집중할 수 있도록 만든 iPhone, iPad용 스도쿠 앱입니다. 배너, 팝업, 복잡한 장식 없이 퍼즐을 풀고 기록을 가볍게 남기는 경험에 맞춰 설계했습니다.
 
+### [1.8.6의 새 기능](https://noa-sudoku.github.io/#whats-new)
+
+일반 게임에 새 퍼즐 3,500개를 추가해 다섯 난이도에 1,500개씩, 총 7,500개를 담았습니다. 데일리 챌린지의 날짜별 퍼즐과 기존 완료 기록은 유지됩니다.
+
+보드 숫자의 기본 크기를 키웠습니다. 설정에서 작게, 기본, 크게 중 하나를 고를 수 있습니다. 기록 조회와 통계 계산이 빨라졌고, 결과 카드의 VoiceOver 설명에서 중복 문장부호를 제거했습니다.
+
 ### 앱 소개
 
 - 광고 없는 플레이
-- 쉬움부터 마스터까지 난이도별 퍼즐 제공
+- 쉬움부터 마스터까지 다섯 난이도와 데일리 챌린지
 - 날짜별 기록과 난이도별 최고 기록 확인
-- 필요할 때만 사용하는 힌트와 되돌리기
+- 메모, 힌트, 뒤로가기
+- iPhone Duo에서 거치 모드와 보드·숫자패드 좌우 전환 지원
 - 홈 화면 위젯과 로컬 알림 지원
 - iCloud를 사용할 수 있는 환경에서 일부 기록 동기화 지원
 
@@ -41,12 +48,19 @@ This is the official website for Noa Sudoku.
 
 Noa Sudoku is an ad-free Sudoku app for iPhone and iPad. The site provides the app overview, feature introduction, support page, and privacy policy without adding extra marketing noise.
 
+### [What’s new in 1.8.6](https://noa-sudoku.github.io/#whats-new)
+
+With 3,500 new puzzles, regular games now offer 7,500 puzzles across five levels, 1,500 per level. The daily challenge keeps its existing puzzles and completion history.
+
+Board numbers are larger by default. Choose Small, Default or Large in Settings. Records and stats load faster, and VoiceOver no longer repeats punctuation on result cards.
+
 ### App Overview
 
 - Ad-free play
-- Difficulty-based puzzles from Easy to Master
+- Daily challenges and five difficulty levels from Easy to Master
 - Daily records and best records by difficulty
-- Hints and undo only when needed
+- Notes, hints and undo
+- Tabletop mode and swappable side-by-side panels on iPhone Duo
 - Home Screen widgets and local notifications
 - Partial record sync when iCloud is available
 
@@ -69,12 +83,19 @@ Noa Sudoku公式Webサイトです。
 
 Noa Sudokuは、広告なしで数独に集中できるiPhone、iPad向けの数独アプリです。このサイトでは、アプリ紹介、機能紹介、サポート、プライバシーポリシーを提供します。
 
+### [1.8.6の新機能](https://noa-sudoku.github.io/#whats-new)
+
+通常のゲームに3,500問を追加し、5段階の難易度に各1,500問、合計7,500問を用意しました。デイリーチャレンジの日付ごとの問題とクリア記録はそのままです。
+
+盤面の数字の標準サイズが大きくなり、設定で「小」「標準」「大」を選べます。記録の読み込みと統計の集計を高速化し、結果カードのVoiceOver用の説明で句読点の重複を修正しました。
+
 ### アプリ紹介
 
 - 広告なしのプレイ
-- やさしいからマスターまで難易度別パズルを提供
+- 「かんたん」から「マスター」までの5段階とデイリーチャレンジ
 - 日付別の記録と難易度別のベスト記録を確認
-- 必要なときだけ使えるヒントと取り消し
+- メモ、ヒント、元に戻す
+- iPhone Duoのテーブルトップモードと、盤面と数字キーの左右入れ替え
 - ホーム画面ウィジェットとローカル通知に対応
 - iCloudを利用できる環境で一部の記録同期に対応
 
@@ -90,6 +111,12 @@ Noa Sudokuは、広告なしで数独に集中できるiPhone、iPad向けの数
 - 機能: 広告なしのプレイ、難易度別パズル、記録、ヒント、ウィジェット、iCloud同期
 - プライバシーポリシー: データ収集、保存、iCloud利用、通知、問い合わせ情報
 - サポート: 問い合わせメールとよくある質問
+
+## Updating the website
+
+Keep the release highlights, feature descriptions, support answers and home page metadata in sync with the app. The home page uses game and home captures for each language and appearance in [public/assets](public/assets). The download buttons use the original localized badges from [Apple’s marketing resources](https://developer.apple.com/app-store/marketing/guidelines/).
+
+Run `npm ci`, `npm run build` and `npm run preview` to check all four pages. Test the [release link](https://noa-sudoku.github.io/#whats-new) on a fresh visit, then try the number size controls, language switch and both themes. Merging to `main` runs the [Pages workflow](.github/workflows/deploy-pages.yml).
 
 ## Illustration Credits
 

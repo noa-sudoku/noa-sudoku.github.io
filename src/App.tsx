@@ -4,53 +4,33 @@ type Lang = "ko" | "en" | "ja";
 type Theme = "light" | "dark";
 type Page = "home" | "features" | "support" | "privacy";
 
-const APP_STORE_URL =
-  "https://apps.apple.com/kr/app/noa-sudoku-%EA%B4%91%EA%B3%A0-%EC%97%86%EB%8A%94-%EC%8A%A4%EB%8F%84%EC%BF%A0/id6756256696?itscg=30200&itsct=apps_box_badge&mttnsubad=6756256696";
+const RELEASE = "1.8.6";
 const SHORT_URL = "https://apple.co/4ed2g25";
 
+// Original localized artwork from Apple's App Store Marketing Tools.
 const appStoreBadge = {
-  ko: {
-    black:
-      "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ko-kr?releaseDate=1765238400",
-    white:
-      "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/ko-kr?releaseDate=1765238400",
-    width: 265,
-    alt: "App Store에서 다운로드"
-  },
-  en: {
-    black:
-      "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1765238400",
-    white:
-      "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/en-us?releaseDate=1765238400",
-    width: 245,
-    alt: "Download on the App Store"
-  },
-  ja: {
-    black:
-      "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ja-jp?releaseDate=1765238400",
-    white:
-      "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/white/ja-jp?releaseDate=1765238400",
-    width: 245,
-    alt: "App Storeからダウンロード"
-  }
-} satisfies Record<Lang, { black: string; white: string; width: number; alt: string }>;
+  ko: { region: "kr", width: 266, alt: "App Store에서 다운로드" },
+  en: { region: "us", width: 245, alt: "Download on the App Store" },
+  ja: { region: "jp", width: 223, alt: "App Storeからダウンロード" }
+} satisfies Record<Lang, { region: string; width: number; alt: string }>;
 
 type CopyContent = {
   home: string;
   features: string;
   support: string;
-  subtitle: string;
   privacy: string;
   preferences: string;
   language: string;
   theme: string;
   light: string;
   dark: string;
-  heroLead: string;
   heroTitle: string;
   heroBody: string;
-  badgeLabel: string;
-  shortLinkLabel: string;
+  gameAlt: string;
+  homeAlt: string;
+  qrAlt: string;
+  sizePreview: string;
+  sizeLabels: [string, string, string];
   menu: string;
   close: string;
   primaryNavigation: string;
@@ -98,27 +78,28 @@ const copy: Record<Lang, CopyContent> = {
     home: "홈",
     features: "기능",
     support: "지원",
-    subtitle: "광고 없는 스도쿠",
     privacy: "개인정보",
     preferences: "표시 설정",
     language: "언어",
     theme: "테마",
     light: "라이트",
     dark: "다크",
-    heroLead: "Noa Sudoku",
-    heroTitle: "조용하게 풀고, 기록은 가볍게 남깁니다.",
+    heroTitle: "광고 없이 매일 한 판",
     heroBody:
-      "광고, 배너, 복잡한 장식 없이 스도쿠에만 집중할 수 있는 iPhone, iPad용 앱입니다.",
-    badgeLabel: "다운로드",
-    shortLinkLabel: "짧은 링크",
+      "오늘의 챌린지에 도전하거나 쉬움부터 마스터까지 원하는 난이도를 골라 시작하세요.",
+    gameAlt: "숫자 3을 선택한 스도쿠 보드와 한 줄 숫자패드",
+    homeAlt: "오늘의 챌린지와 이어하기가 있는 홈 화면",
+    qrAlt: "Noa Sudoku App Store 다운로드 QR 코드",
+    sizePreview: "보드 숫자 크기 미리보기",
+    sizeLabels: ["작게", "기본", "크게"],
     menu: "메뉴",
     close: "닫기",
     primaryNavigation: "주요 탐색",
-    sectionOverline: "Sudoku, simplified",
-    sectionTitle: "필요한 기능만 남긴 스도쿠",
+    sectionOverline: `${RELEASE}의 새 기능`,
+    sectionTitle: "새 퍼즐 3,500개",
     sectionBody:
-      "새 게임, 난이도별 기록, 날짜별 기록, 힌트와 되돌리기. 매일 풀기에 필요한 흐름만 담았습니다.",
-    sectionMore: "더보기 ->",
+      "일반 게임의 다섯 난이도에 1,500개씩, 총 7,500개의 퍼즐을 준비했어요.",
+    sectionMore: "전체 기능 보기",
     privacyOverline: "Privacy Policy / 개인정보 처리방침",
     copyright: "© 2025 TaeHwan Kim. All rights reserved.",
     pageTitles: {
@@ -132,27 +113,28 @@ const copy: Record<Lang, CopyContent> = {
     home: "Home",
     features: "Features",
     support: "Support",
-    subtitle: "Ad-free Sudoku",
     privacy: "Privacy",
     preferences: "Display settings",
     language: "Language",
     theme: "Theme",
     light: "Light",
     dark: "Dark",
-    heroLead: "Noa Sudoku",
-    heroTitle: "A quiet Sudoku app for focused play.",
+    heroTitle: "Daily Sudoku, no ads",
     heroBody:
-      "Built for iPhone and iPad without ads, banners, or visual noise between you and the board.",
-    badgeLabel: "Download",
-    shortLinkLabel: "Short link",
+      "Try the daily challenge or start a puzzle at your own pace, from Easy to Master.",
+    gameAlt: "Sudoku board with a 3 selected and a single row of number keys",
+    homeAlt: "Home screen with the daily challenge and a game to resume",
+    qrAlt: "QR code to download Noa Sudoku on the App Store",
+    sizePreview: "Preview the board number size",
+    sizeLabels: ["Small", "Default", "Large"],
     menu: "Menu",
     close: "Close",
     primaryNavigation: "Primary navigation",
-    sectionOverline: "Sudoku, simplified",
-    sectionTitle: "Only what Sudoku needs",
+    sectionOverline: `What’s new in ${RELEASE}`,
+    sectionTitle: "3,500 new puzzles",
     sectionBody:
-      "New games, difficulty records, daily history, hints, and undo. The app keeps the daily solving loop simple.",
-    sectionMore: "More ->",
+      "Regular games now include 7,500 puzzles, with 1,500 at each of five difficulty levels.",
+    sectionMore: "Explore all features",
     privacyOverline: "Privacy Policy",
     copyright: "© 2025 TaeHwan Kim. All rights reserved.",
     pageTitles: {
@@ -166,27 +148,28 @@ const copy: Record<Lang, CopyContent> = {
     home: "ホーム",
     features: "機能",
     support: "サポート",
-    subtitle: "広告なしの数独",
     privacy: "プライバシー",
     preferences: "表示設定",
     language: "言語",
     theme: "テーマ",
     light: "ライト",
     dark: "ダーク",
-    heroLead: "Noa Sudoku",
-    heroTitle: "静かに解いて、記録は軽やかに残せます。",
+    heroTitle: "広告なしで、毎日一問",
     heroBody:
-      "広告、バナー、余計な装飾なしで数独に集中できるiPhone、iPad向けアプリです。",
-    badgeLabel: "ダウンロード",
-    shortLinkLabel: "短縮リンク",
+      "デイリーチャレンジに挑戦したり、「かんたん」から「マスター」まで好きな難易度を選んで遊べます。",
+    gameAlt: "3を選択した数独の盤面と横一列の数字キー",
+    homeAlt: "デイリーチャレンジと中断したゲームを再開できるホーム画面",
+    qrAlt: "App StoreでNoa SudokuをダウンロードするためのQRコード",
+    sizePreview: "盤面の数字の大きさをプレビュー",
+    sizeLabels: ["小", "標準", "大"],
     menu: "メニュー",
     close: "閉じる",
     primaryNavigation: "主要ナビゲーション",
-    sectionOverline: "Sudoku, simplified",
-    sectionTitle: "必要な機能だけを残した数独",
+    sectionOverline: `${RELEASE}の新機能`,
+    sectionTitle: "新たに3,500問を追加",
     sectionBody:
-      "新しいゲーム、難易度別の記録、日別の記録、ヒントと元に戻す。毎日解くために必要な流れだけをまとめました。",
-    sectionMore: "詳しく見る ->",
+      "通常のゲームでは、5段階の難易度にそれぞれ1,500問、合計7,500問のパズルを用意しました。",
+    sectionMore: "すべての機能を見る",
     privacyOverline: "プライバシーポリシー",
     copyright: "© 2025 TaeHwan Kim. All rights reserved.",
     pageTitles: {
@@ -198,115 +181,115 @@ const copy: Record<Lang, CopyContent> = {
   }
 };
 
-const features = [
+const releaseHighlights = [
   {
-    ko: ["광고 없음", "배너와 팝업 없이 보드에 집중합니다."],
-    en: ["No ads", "No banners or popups interrupt the board."],
-    ja: ["広告なし", "バナーやポップアップに邪魔されず、盤面に集中できます。"]
+    id: "number-size",
+    ko: ["보드 숫자 크기 조절", "보드 숫자의 기본 크기를 키웠어요. 아래에서 비교한 뒤 앱 설정에서 원하는 크기를 고르세요."],
+    en: ["Adjustable numbers", "The numbers are larger by default. Try each size here, then choose one in Settings."],
+    ja: ["盤面の数字の大きさ", "標準の数字が少し大きくなりました。ここで見比べて、アプリの設定で好みの大きさを選べます。"]
   },
   {
-    ko: ["기록", "난이도별 최고 기록과 날짜별 기록을 확인합니다."],
-    en: ["Records", "Track best scores by difficulty and daily play."],
-    ja: ["記録", "難易度別のベスト記録と日別のプレイ記録を確認できます。"]
+    id: "records",
+    ko: ["더 빨라진 기록 조회", "저장한 기록을 불러오고 통계를 계산하는 시간을 줄였어요."],
+    en: ["Faster records and stats", "Your game history loads faster, and your stats take less time to calculate."],
+    ja: ["記録の表示を高速化", "保存した記録の読み込みと統計の集計にかかる時間を短縮しました。"]
   },
   {
-    ko: ["도움", "힌트와 되돌리기는 필요할 때만 씁니다."],
-    en: ["Help", "Hints and undo stay available when needed."],
-    ja: ["サポート", "ヒントと元に戻すは必要なときだけ使えます。"]
+    id: "voiceover",
+    ko: ["공유 카드 읽기 개선", "VoiceOver가 결과 카드를 읽을 때 문장부호가 반복되던 문제를 고쳤어요."],
+    en: ["Clearer VoiceOver descriptions", "VoiceOver no longer repeats punctuation when reading a result card."],
+    ja: ["共有カードの読み上げを改善", "VoiceOverで結果カードを読み上げるときに、句読点が重複する問題を修正しました。"]
   }
-] satisfies Array<Record<Lang, [string, string]>>;
+] satisfies Array<{ id: string } & Record<Lang, [string, string]>>;
 
 const featurePageContent: Record<Lang, FeaturePageContent> = {
   ko: {
     overline: "Features / 기능 소개",
-    title: "필요한 기능만 남긴 스도쿠",
-    body:
-      "보드에 집중하고, 기록은 가볍게 남기고, 필요할 때만 도움을 쓰도록 흐름을 단순하게 정리했습니다.",
+    title: "내게 맞는 스도쿠",
+    body: "오늘의 챌린지는 매일 새로 열려요. 일반 게임에서는 원하는 난이도를 고르고, 잠시 멈춘 퍼즐은 홈에서 이어갈 수 있어요.",
     items: [
       {
         title: "광고 없는 플레이",
-        body: "광고 SDK, 배너, 팝업 없이 스도쿠 보드와 기록에만 집중합니다."
+        body: "게임을 시작할 때도, 한 판을 마칠 때도 배너나 팝업 광고가 없어요."
       },
       {
         title: "난이도별 퍼즐",
-        body: "쉬움부터 마스터까지 매일 풀기 좋은 난이도를 골라 시작할 수 있습니다."
+        body: `${RELEASE}의 일반 게임에서는 쉬움부터 마스터까지 다섯 단계에 각각 1,500개씩, 총 7,500개의 퍼즐을 풀 수 있어요.`
       },
       {
         title: "기록과 캘린더",
-        body: "난이도별 최고 기록과 날짜별 플레이 기록을 한눈에 확인합니다."
+        body: "날짜별로 푼 퍼즐을 돌아보고 난이도별 최고 기록을 확인하세요. 결과는 카드로 공유할 수 있어요."
       },
       {
-        title: "필요할 때만 쓰는 도움",
-        body: "힌트, 되돌리기, 메모 기능은 풀이 흐름을 방해하지 않도록 필요한 순간에만 꺼내 씁니다."
+        title: "메모와 힌트",
+        body: "빈칸에 후보 숫자를 메모하고, 막히면 힌트를 써 보세요. 잘못 입력한 숫자는 뒤로가기로 되돌릴 수 있어요."
       },
       {
         title: "위젯과 알림",
-        body: "홈 화면 위젯과 리마인더로 매일 풀기 흐름을 가볍게 이어갈 수 있습니다."
+        body: "홈 화면 위젯에서 오늘의 기록을 확인하고, 원하는 시간에 알림을 받으세요."
       },
       {
         title: "iCloud 동기화",
-        body: "iCloud를 사용할 수 있는 환경에서는 클리어 기록과 일부 통계가 Apple 계정의 개인 데이터베이스로 동기화될 수 있습니다."
+        body: "iCloud를 사용할 수 있으면 클리어 기록과 일부 통계를 내 Apple 계정으로 동기화할 수 있어요."
       }
     ]
   },
   en: {
     overline: "Features",
-    title: "Sudoku, stripped down to what matters",
-    body:
-      "Noa Sudoku keeps the board focused, the records lightweight, and help available only when you need it.",
+    title: "Sudoku at your own pace",
+    body: "Try a new daily challenge, choose a level for a regular game, or resume an unfinished puzzle from Home.",
     items: [
       {
         title: "Ad-free play",
-        body: "No ad SDKs, banners, or popups. The board and your records stay in focus."
+        body: "No banners or pop-up ads, from the first square to the final result."
       },
       {
         title: "Difficulty levels",
-        body: "Start a puzzle that fits the day, from Easy through Master."
+        body: `Version ${RELEASE} includes 7,500 puzzles in regular games, with 1,500 at each of five levels from Easy to Master.`
       },
       {
         title: "Records and calendar",
-        body: "Review best times by difficulty and daily play history without extra clutter."
+        body: "See what you solved on any given day, check your best result at each level, and share a result card."
       },
       {
-        title: "Help when needed",
-        body: "Hints, undo, and notes stay available without getting in the way of solving."
+        title: "Notes and hints",
+        body: "Pencil in possible numbers, ask for a hint when you get stuck, or undo a move."
       },
       {
         title: "Widgets and reminders",
-        body: "Home screen widgets and reminders help you keep a simple daily solving rhythm."
+        body: "Check today’s progress on your Home Screen and set a reminder for a time that works for you."
       },
       {
         title: "iCloud sync",
         body:
-          "When iCloud is available, clear records and related statistics can sync through your Apple account's private database."
+          "When iCloud is available, your completed games and some stats can sync through your Apple Account."
       }
     ]
   },
   ja: {
     overline: "機能",
-    title: "必要なものだけに絞った数独",
-    body:
-      "Noa Sudokuは、盤面への集中、軽やかな記録、必要なときだけ使えるサポートを大切にしています。",
+    title: "自分のペースで楽しむ数独",
+    body: "毎日変わるデイリーチャレンジのほか、通常のゲームでは難易度を選べます。中断したパズルはホーム画面から再開できます。",
     items: [
       {
         title: "広告なしのプレイ",
-        body: "広告SDK、バナー、ポップアップなし。数独の盤面と記録だけに集中できます。"
+        body: "ゲームの開始からクリアまで、バナー広告やポップアップ広告は表示されません。"
       },
       {
         title: "難易度別パズル",
-        body: "かんたんからマスターまで、その日に合う難易度を選んで始められます。"
+        body: `バージョン${RELEASE}の通常のゲームでは、「かんたん」から「マスター」まで5段階の難易度に各1,500問、合計7,500問を用意しました。`
       },
       {
         title: "記録とカレンダー",
-        body: "難易度別のベスト記録と日別のプレイ履歴を、余計な操作なしで確認できます。"
+        body: "日付ごとに解いたパズルを振り返り、難易度別のベスト記録を確認できます。結果はカードで共有できます。"
       },
       {
-        title: "必要なときだけ使える補助",
-        body: "ヒント、元に戻す、メモ機能は、解く流れを邪魔しないよう必要な瞬間だけ使えます。"
+        title: "メモとヒント",
+        body: "空きマスに候補の数字をメモしたり、迷ったときにヒントを使ったりできます。入力を間違えたら一手戻せます。"
       },
       {
         title: "ウィジェットと通知",
-        body: "ホーム画面ウィジェットとリマインダーで、毎日解く習慣を軽く続けられます。"
+        body: "ホーム画面のウィジェットで今日の記録を確認できます。リマインダーは好きな時刻に設定できます。"
       },
       {
         title: "iCloud同期",
@@ -328,6 +311,22 @@ const supportContent: Record<Lang, SupportContent> = {
     emailLabel: "이메일 보내기",
     questions: [
       {
+        q: "보드 숫자를 더 크게 볼 수 있나요?",
+        a: `${RELEASE}부터 설정 → 화면 → 보드 숫자 크기에서 작게, 기본, 크게 중 하나를 고를 수 있어요. 옆에 있는 숫자 예시로 크기를 비교해 보세요.`
+      },
+      {
+        q: "새 퍼즐이 추가되면 오늘의 챌린지도 바뀌나요?",
+        a: "새 퍼즐 3,500개는 일반 게임에 추가됐어요. 챌린지의 날짜별 퍼즐과 기존 완료 기록은 그대로 유지돼요."
+      },
+      {
+        q: "오늘의 챌린지 난이도는 어디서 바꾸나요?",
+        a: "설정 → 플레이 → 데일리 챌린지 난이도에서 자동으로 맞추거나 원하는 난이도 범위를 고르세요."
+      },
+      {
+        q: "iPhone Duo에서 보드와 숫자패드의 위치를 바꿀 수 있나요?",
+        a: "보드와 숫자패드가 나란히 보일 때 양방향 화살표를 누르면 좌우가 바뀌어요. 거치 모드에서는 위쪽에 보드, 아래쪽에 숫자패드가 표시돼요."
+      },
+      {
         q: "광고가 있나요?",
         a: "아니요. Noa Sudoku는 광고 SDK, 배너, 팝업 광고를 사용하지 않습니다."
       },
@@ -348,6 +347,22 @@ const supportContent: Record<Lang, SupportContent> = {
     emailLabel: "Send email",
     questions: [
       {
+        q: "Can I make the numbers on the board bigger?",
+        a: `In ${RELEASE}, go to Settings → Appearance → Board number size. Choose Small, Default, or Large and compare the preview digits next to the setting.`
+      },
+      {
+        q: "Do the new puzzles change my daily challenge?",
+        a: "The 3,500 new puzzles are for regular games. Daily challenges keep their original puzzles for each date, and your completed challenges stay on record."
+      },
+      {
+        q: "Can I choose the difficulty of my daily challenge?",
+        a: "Go to Settings → Gameplay → Daily challenge difficulty. Choose automatic matching or set a difficulty range."
+      },
+      {
+        q: "Can I move the number pad on iPhone Duo?",
+        a: "When the board and number pad are side by side, tap the swap arrows to switch sides. In tabletop mode, the board sits above the number pad."
+      },
+      {
         q: "Does Noa Sudoku include ads?",
         a: "No. Noa Sudoku does not use ad SDKs, banners, or popup ads."
       },
@@ -367,6 +382,22 @@ const supportContent: Record<Lang, SupportContent> = {
       "すばやく確認できるよう、再現手順、必要に応じたスクリーンショット、アプリのバージョン、端末モデル、iOSバージョン、発生した画面を添えてください。",
     emailLabel: "メールを送る",
     questions: [
+      {
+        q: "盤面の数字を大きくできますか？",
+        a: `バージョン${RELEASE}から、「設定」→「表示」→「盤面の数字の大きさ」で「小」「標準」「大」から選べます。横にある数字の見本で大きさを確認できます。`
+      },
+      {
+        q: "問題が増えるとデイリーチャレンジも変わりますか？",
+        a: "新しい3,500問は通常のゲームに追加されました。日付ごとのデイリーチャレンジの問題と、これまでのクリア記録はそのままです。"
+      },
+      {
+        q: "デイリーチャレンジの難易度を変更できますか？",
+        a: "「設定」→「プレイ」→「デイリーチャレンジの難易度」で、自動調整または好みの難易度の範囲を選べます。"
+      },
+      {
+        q: "iPhone Duoで盤面と数字キーの位置を入れ替えられますか？",
+        a: "盤面と数字キーが横に並んでいるときは、左右の矢印をタップして入れ替えられます。テーブルトップモードでは上に盤面、下に数字キーが表示されます。"
+      },
       {
         q: "Noa Sudokuに広告はありますか？",
         a: "いいえ。Noa Sudokuは広告SDK、バナー、ポップアップ広告を使用しません。"
@@ -615,8 +646,8 @@ function Header({
 
   return (
     <header className={`site-header${menuOpen ? " is-open" : ""}`}>
-      <a className="site-brand" href="/" aria-label="Noa Sudoku home">
-        <img src="/assets/app-icon.png" alt="" />
+      <a className="site-brand" href="/" aria-label={`Noa Sudoku ${t.home}`}>
+        <img src={`/assets/app-icon${theme === "dark" ? "-dark" : ""}.png?v=${RELEASE}`} alt="" />
       </a>
       <button
         className="menu-button"
@@ -703,39 +734,50 @@ function ThemeIcon({ theme }: { theme: Theme }) {
 function HomePage({ lang, theme }: { lang: Lang; theme: Theme }) {
   const t = copy[lang];
 
+  // A direct link can reach the page before React has rendered its anchor.
+  useEffect(() => {
+    if (window.location.hash === "#whats-new") {
+      document.getElementById("whats-new")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, []);
+
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="overline">{t.subtitle}</p>
-          <h1>{t.heroLead}</h1>
+          <p className="overline">iPhone · iPad</p>
+          <h1>Noa Sudoku</h1>
           <p className="hero-title">{t.heroTitle}</p>
           <p className="hero-body">{t.heroBody}</p>
+          <a className="release-link" href="#whats-new">
+            {t.sectionOverline} <span aria-hidden="true">↓</span>
+          </a>
         </div>
-        <DeviceShowcase lang={lang} />
+        <DeviceShowcase lang={lang} theme={theme} />
         <div className="hero-download">
           <AppStoreBadge lang={lang} theme={theme} />
           <a className="hero-qr" href={SHORT_URL} target="_blank" rel="noreferrer">
-            <img src="/assets/download-qr.jpg" alt="Noa Sudoku App Store QR code" />
+            <img src="/assets/download-qr.jpg" alt={t.qrAlt} />
           </a>
         </div>
       </section>
 
-      <section className="section simple-section">
+      <section className="section simple-section" id="whats-new" aria-labelledby="release-heading">
         <div className="section-copy">
           <p className="overline">{t.sectionOverline}</p>
-          <h2>{t.sectionTitle}</h2>
+          <h2 id="release-heading">{t.sectionTitle}</h2>
           <p>{t.sectionBody}</p>
           <a className="section-more" href="/features/">
-            {t.sectionMore}
+            {t.sectionMore} <span aria-hidden="true">→</span>
           </a>
         </div>
         <div className="feature-list">
-          {features.map((feature, index) => (
-            <article key={feature.en[0]}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
+          {releaseHighlights.map((feature, index) => (
+            <article key={feature.id}>
+              <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3>{feature[lang][0]}</h3>
               <p>{feature[lang][1]}</p>
+              {feature.id === "number-size" && <NumberSizePreview lang={lang} />}
             </article>
           ))}
         </div>
@@ -744,29 +786,56 @@ function HomePage({ lang, theme }: { lang: Lang; theme: Theme }) {
   );
 }
 
-function AppStoreBadge({ lang, theme }: { lang: Lang; theme: Theme }) {
-  const badge = appStoreBadge[lang];
-  const src = theme === "dark" ? badge.white : badge.black;
+function NumberSizePreview({ lang }: { lang: Lang }) {
+  const t = copy[lang];
+  const [size, setSize] = useState(1);
+  // Match the app’s 40-point sample cells and Small, Default, Large scale factors.
+  const scale = [1, 1.15, 1.35][size];
 
   return (
-    <a className="app-store-badge" href={APP_STORE_URL} target="_blank" rel="noreferrer">
+    <div className="number-preview">
+      <div className="number-cells" aria-hidden="true" style={{ fontSize: `${21.6 * scale}px` }}>
+        <span>4</span>
+        <span>7</span>
+        <span>9</span>
+      </div>
+      <div className="number-options" role="radiogroup" aria-label={t.sizePreview}>
+        {t.sizeLabels.map((label, i) => (
+          <label key={label}>
+            <input type="radio" name="number-size" checked={i === size} onChange={() => setSize(i)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AppStoreBadge({ lang, theme }: { lang: Lang; theme: Theme }) {
+  const badge = appStoreBadge[lang];
+  const color = theme === "dark" ? "white" : "black";
+  const src = `/assets/app-store/${lang}-${badge.region}-${color}.svg`;
+  const url = `https://apps.apple.com/${badge.region}/app/id6756256696?itscg=30200&itsct=apps_box_badge&mttnsubad=6756256696`;
+
+  return (
+    <a className="app-store-badge" href={url} target="_blank" rel="noreferrer">
       <img src={src} alt={badge.alt} width={badge.width} height="82" style={{ width: badge.width }} />
     </a>
   );
 }
 
-function DeviceShowcase({ lang }: { lang: Lang }) {
-  const gameScreen = `/assets/screen-game-${lang}.png`;
-  const homeScreen = `/assets/screen-home-${lang}.png`;
+function DeviceShowcase({ lang, theme }: { lang: Lang; theme: Theme }) {
+  const t = copy[lang];
+  const suffix = `${lang}-${theme}.webp?v=${RELEASE}`;
 
   return (
-    <div className="device-area" aria-label="Noa Sudoku app preview">
+    <div className="device-area">
       <div className="device device-main">
-        <img className="device-screen" src={gameScreen} alt="Noa Sudoku game screen" />
+        <img className="device-screen" src={`/assets/game-${suffix}`} alt={t.gameAlt} />
         <img className="device-bezel" src="/assets/iphone-15-pro-black-titanium-portrait.png" alt="" />
       </div>
       <div className="device device-secondary">
-        <img className="device-screen" src={homeScreen} alt="Noa Sudoku home screen" />
+        <img className="device-screen" src={`/assets/home-${suffix}`} alt={t.homeAlt} />
         <img className="device-bezel" src="/assets/iphone-15-pro-blue-titanium-portrait.png" alt="" />
       </div>
     </div>
