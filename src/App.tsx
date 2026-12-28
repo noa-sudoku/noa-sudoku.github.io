@@ -26,6 +26,10 @@ type CopyContent = {
   dark: string;
   heroTitle: string;
   heroBody: string;
+  devicePreview: string;
+  swapPanels: string;
+  duoAlt: string;
+  duoSwappedAlt: string;
   gameAlt: string;
   homeAlt: string;
   qrAlt: string;
@@ -87,6 +91,10 @@ const copy: Record<Lang, CopyContent> = {
     heroTitle: "광고 없이 매일 한 판",
     heroBody:
       "오늘의 챌린지에 도전하거나 쉬움부터 마스터까지 원하는 난이도를 골라 시작하세요.",
+    devicePreview: "기기별 화면 미리보기",
+    swapPanels: "보드와 숫자패드 좌우 바꾸기",
+    duoAlt: "펼친 iPhone Duo 왼쪽에 스도쿠 보드, 오른쪽에 숫자패드",
+    duoSwappedAlt: "펼친 iPhone Duo 왼쪽에 숫자패드, 오른쪽에 스도쿠 보드",
     gameAlt: "숫자 3을 선택한 스도쿠 보드와 한 줄 숫자패드",
     homeAlt: "오늘의 챌린지와 이어하기가 있는 홈 화면",
     qrAlt: "Noa Sudoku App Store 다운로드 QR 코드",
@@ -122,6 +130,10 @@ const copy: Record<Lang, CopyContent> = {
     heroTitle: "Daily Sudoku, no ads",
     heroBody:
       "Try the daily challenge or start a puzzle at your own pace, from Easy to Master.",
+    devicePreview: "Device preview",
+    swapPanels: "Swap the board and number pad",
+    duoAlt: "Unfolded iPhone Duo with the Sudoku board on the left and number pad on the right",
+    duoSwappedAlt: "Unfolded iPhone Duo with the number pad on the left and Sudoku board on the right",
     gameAlt: "Sudoku board with a 3 selected and a single row of number keys",
     homeAlt: "Home screen with the daily challenge and a game to resume",
     qrAlt: "QR code to download Noa Sudoku on the App Store",
@@ -157,6 +169,10 @@ const copy: Record<Lang, CopyContent> = {
     heroTitle: "広告なしで、毎日一問",
     heroBody:
       "デイリーチャレンジに挑戦したり、「かんたん」から「マスター」まで好きな難易度を選んで遊べます。",
+    devicePreview: "デバイス別のプレビュー",
+    swapPanels: "盤面と数字キーの左右を入れ替える",
+    duoAlt: "開いたiPhone Duoの左側に数独の盤面、右側に数字キー",
+    duoSwappedAlt: "開いたiPhone Duoの左側に数字キー、右側に数独の盤面",
     gameAlt: "3を選択した数独の盤面と横一列の数字キー",
     homeAlt: "デイリーチャレンジと中断したゲームを再開できるホーム画面",
     qrAlt: "App StoreでNoa SudokuをダウンロードするためのQRコード",
@@ -745,7 +761,7 @@ function HomePage({ lang, theme }: { lang: Lang; theme: Theme }) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="overline">iPhone · iPad</p>
+          <p className="overline">iPhone · iPhone Duo · iPad</p>
           <h1>Noa Sudoku</h1>
           <p className="hero-title">{t.heroTitle}</p>
           <p className="hero-body">{t.heroBody}</p>
@@ -799,7 +815,7 @@ function NumberSizePreview({ lang }: { lang: Lang }) {
         <span>7</span>
         <span>9</span>
       </div>
-      <div className="number-options" role="radiogroup" aria-label={t.sizePreview}>
+      <div className="segmented number-options" role="radiogroup" aria-label={t.sizePreview}>
         {t.sizeLabels.map((label, i) => (
           <label key={label}>
             <input type="radio" name="number-size" checked={i === size} onChange={() => setSize(i)} />
@@ -826,17 +842,66 @@ function AppStoreBadge({ lang, theme }: { lang: Lang; theme: Theme }) {
 
 function DeviceShowcase({ lang, theme }: { lang: Lang; theme: Theme }) {
   const t = copy[lang];
+  const [duo, setDuo] = useState(true);
+  const [swapped, setSwapped] = useState(false);
   const suffix = `${lang}-${theme}.webp?v=${RELEASE}`;
 
   return (
     <div className="device-area">
-      <div className="device device-main">
-        <img className="device-screen" src={`/assets/game-${suffix}`} alt={t.gameAlt} />
-        <img className="device-bezel" src="/assets/iphone-15-pro-black-titanium-portrait.png" alt="" />
+      <div className="device-stage" aria-live="polite" aria-atomic="true">
+        {duo ? (
+          <div className="device-duo">
+            <img
+              className="device-screen"
+              src={`/assets/duo${swapped ? "-swapped" : ""}-${suffix}`}
+              alt={swapped ? t.duoSwappedAlt : t.duoAlt}
+            />
+            <img className="device-bezel" src="/assets/iphone-duo-inner-landscape.webp" alt="" />
+          </div>
+        ) : (
+          <div className="phone-pair">
+            <div className="device device-main">
+              <img className="device-screen" src={`/assets/game-${suffix}`} alt={t.gameAlt} />
+              <img className="device-bezel" src="/assets/iphone-15-pro-black-titanium-portrait.png" alt="" />
+            </div>
+            <div className="device device-secondary">
+              <img className="device-screen" src={`/assets/home-${suffix}`} alt={t.homeAlt} />
+              <img className="device-bezel" src="/assets/iphone-15-pro-blue-titanium-portrait.png" alt="" />
+            </div>
+          </div>
+        )}
       </div>
-      <div className="device device-secondary">
-        <img className="device-screen" src={`/assets/home-${suffix}`} alt={t.homeAlt} />
-        <img className="device-bezel" src="/assets/iphone-15-pro-blue-titanium-portrait.png" alt="" />
+      <div className="device-controls">
+        <div className="segmented device-options" role="radiogroup" aria-label={t.devicePreview}>
+          <label>
+            <input type="radio" name="device" checked={!duo} onChange={() => setDuo(false)} />
+            <span>iPhone</span>
+          </label>
+          <label>
+            <input type="radio" name="device" checked={duo} onChange={() => setDuo(true)} />
+            <span>iPhone Duo</span>
+          </label>
+        </div>
+        {duo && (
+          <button
+            type="button"
+            className="swap-panels"
+            title={t.swapPanels}
+            aria-label={t.swapPanels}
+            aria-pressed={swapped}
+            onClick={() => setSwapped((value) => !value)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20 7H4M9 2L4 7l5 5M4 17h16m-5-5 5 5-5 5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
       </div>
     </div>
   );

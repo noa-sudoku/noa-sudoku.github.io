@@ -114,9 +114,13 @@ Noa Sudokuは、広告なしで数独に集中できるiPhone、iPad向けの数
 
 ## Updating the website
 
-Keep the release highlights, feature descriptions, support answers and home page metadata in sync with the app. The home page uses game and home captures for each language and appearance in [public/assets](public/assets). The download buttons use the original localized badges from [Apple’s marketing resources](https://developer.apple.com/app-store/marketing/guidelines/).
+Keep the release highlights, feature descriptions, support answers and home page metadata in sync with the app. The home page opens with an unfolded iPhone Duo. The swap button switches between two captures of the same puzzle. Choosing iPhone shows the original game and home screens.
 
-Run `npm ci`, `npm run build` and `npm run preview` to check all four pages. Test the [release link](https://noa-sudoku.github.io/#whats-new) on a fresh visit, then try the number size controls, language switch and both themes. Merging to `main` runs the [Pages workflow](.github/workflows/deploy-pages.yml).
+For each language and appearance, keep both Duo layouts in [public/assets](public/assets) as `duo-{language}-{theme}.webp` and `duo-swapped-{language}-{theme}.webp`. The 2853 × 2007 captures fit the 3093 × 2247 landscape frame without cropping.
+
+The download buttons use the original localized badges from [Apple’s marketing resources](https://developer.apple.com/app-store/marketing/guidelines/).
+
+Run `npm ci`, `npm run build` and `npm run preview` to check all four pages. Test the [release link](https://noa-sudoku.github.io/#whats-new) on a fresh visit, then try both devices, swap the Duo panels and check the number size controls, language switch and both themes. Merging to `main` runs the [Pages workflow](.github/workflows/deploy-pages.yml).
 
 ## Illustration Credits
 
