@@ -525,7 +525,8 @@ html[lang="ja"] .policy-item h2 {
   grid-row: 1 / span 2;
   align-items: center;
   gap: 12px;
-  width: min(100%, 600px);
+  /* The 6:5 stage keeps the controls still when the device changes. */
+  width: min(100%, 600px, max(256px, var(--stage-height, 500px) * 1.2));
   justify-self: center;
 }
 
@@ -1087,7 +1088,7 @@ html[lang="ja"] .policy-item h2 {
   text-align: right;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 960px), (horizontal-viewport-segments: 2), (vertical-viewport-segments: 2) {
   .site-header {
     position: sticky;
     top: 0;
@@ -1118,11 +1119,11 @@ html[lang="ja"] .policy-item h2 {
   .menu-button {
     display: inline-flex;
     position: fixed;
-    top: 18px;
-    right: 18px;
+    top: 8px;
+    right: 12px;
     z-index: 43;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     min-width: 0;
     gap: 0;
     margin: 0;
@@ -1165,11 +1166,10 @@ html[lang="ja"] .policy-item h2 {
   }
 
   .site-header.is-open .menu-button {
-    top: 28px;
-    right: 28px;
-    left: auto;
+    top: 14px;
+    right: 20px;
     width: auto;
-    height: 28px;
+    min-width: 44px;
   }
 
   .site-header.is-open .menu-button span {
@@ -1208,10 +1208,6 @@ html[lang="ja"] .policy-item h2 {
     opacity: 0;
     pointer-events: none;
     transform: translateX(-100%);
-    transition:
-      opacity 180ms ease,
-      transform 220ms ease,
-      visibility 220ms ease;
     visibility: hidden;
   }
 
@@ -1221,6 +1217,7 @@ html[lang="ja"] .policy-item h2 {
     pointer-events: auto;
     transform: translateX(0);
     visibility: visible;
+    transition: opacity 180ms ease, transform 220ms ease;
   }
 
   .menu-brand {
@@ -1235,8 +1232,8 @@ html[lang="ja"] .policy-item h2 {
     grid-row: 2;
     display: grid;
     justify-self: start;
-    width: 100%;
-    gap: 12px;
+    justify-items: start;
+    gap: 10px;
     min-height: auto;
     margin-top: 8px;
     padding: 0;
@@ -1252,10 +1249,11 @@ html[lang="ja"] .policy-item h2 {
   .page-tabs a {
     justify-content: flex-start;
     width: auto;
-    min-height: auto;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0;
     color: var(--text);
-    font-size: clamp(2.15rem, 10vw, 3.1rem);
+    font-size: clamp(2.15rem, min(10vw, 4.8svh), 3.1rem);
     font-weight: 760;
     line-height: 0.98;
     white-space: nowrap;
@@ -1290,8 +1288,8 @@ html[lang="ja"] .policy-item h2 {
   .language-switch {
     display: inline-flex;
     grid-template-columns: none;
-    gap: 16px;
-    min-height: 28px;
+    gap: 4px;
+    min-height: 44px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -1299,7 +1297,7 @@ html[lang="ja"] .policy-item h2 {
   }
 
   .language-switch button {
-    min-height: 28px;
+    min-width: 44px;
     padding: 0;
     border-radius: 0;
     font-size: 0.82rem;
@@ -1315,10 +1313,8 @@ html[lang="ja"] .policy-item h2 {
   }
 
   .theme-switch {
-    justify-content: flex-end;
-    width: 28px;
-    min-width: 28px;
-    min-height: 28px;
+    width: 44px;
+    min-height: 44px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -1337,15 +1333,11 @@ html[lang="ja"] .policy-item h2 {
   }
 
   .feature-row {
-    grid-template-columns: 48px minmax(0, 1fr) minmax(330px, 390px);
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.2fr);
     gap: 22px;
   }
 
   .feature-visual {
-    width: min(390px, 100%);
-  }
-
-  .feature-visual-difficulty {
     width: min(390px, 100%);
   }
 
@@ -1367,36 +1359,15 @@ html[lang="ja"] .policy-item h2 {
   }
 }
 
-@media (min-width: 760px) and (max-width: 960px) and (orientation: landscape) {
-  .hero {
-    min-height: 100svh;
-    gap: 20px 24px;
-    padding: 60px 0 24px;
-  }
-
-  .hero-copy {
-    gap: 12px;
-  }
-
-  .hero-download {
-    gap: 16px;
-  }
-
-  .app-store-badge {
-    min-width: 0;
-  }
-
-  .hero-qr {
-    flex: none;
-    width: 8vw;
-    height: auto;
-  }
-}
-
 @media (max-width: 960px) and (max-height: 500px) {
   .site-menu {
-    gap: 12px;
-    padding-bottom: 18px;
+    gap: 8px;
+    padding-block: 22px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .page-tabs {
+    gap: 4px;
+    margin: 0;
   }
 
   .page-tabs a {
@@ -1404,47 +1375,7 @@ html[lang="ja"] .policy-item h2 {
   }
 }
 
-@media (min-width: 760px) and (max-width: 960px) and (max-height: 500px) {
-  .hero {
-    padding: 16px 48px 16px 0;
-  }
-
-  .hero h1 {
-    font-size: 5.75vw;
-  }
-
-  .device-area {
-    width: min(100%, max(310px, (100svh - 94px) * 1.2));
-  }
-}
-
-@media (max-width: 759px), (max-width: 960px) and (orientation: portrait) {
-  .hero {
-    grid-template-columns: 1fr;
-    row-gap: 32px;
-    min-height: auto;
-    padding-top: 54px;
-  }
-
-  .hero-copy {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .device-area {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .hero-download {
-    grid-column: 1;
-    grid-row: 3;
-    margin-top: -8px;
-  }
-}
-
 @media (max-width: 640px) {
-  .site-header,
   .hero,
   .section,
   .document-page,
@@ -1452,42 +1383,9 @@ html[lang="ja"] .policy-item h2 {
     width: min(100% - 24px, 1120px);
   }
 
-  .site-header {
-    margin-top: 0;
-    padding-top: 10px;
-    border-bottom: 0;
-  }
-
-  .hero {
-    row-gap: 22px;
-    padding: 42px 0 56px;
-  }
-
-  .hero-copy {
-    gap: 14px;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.65rem, 13.5vw, 3.75rem);
-  }
-
   .hero-body,
   .section-copy p {
     font-size: 1rem;
-  }
-
-  .hero-download {
-    gap: 14px;
-    justify-content: center;
-    width: 100%;
-  }
-
-  .app-store-badge img {
-    max-width: min(265px, calc(100vw - 48px));
-  }
-
-  .hero-qr {
-    display: none;
   }
 
   .section {
@@ -1521,14 +1419,6 @@ html[lang="ja"] .policy-item h2 {
     margin-top: 2px;
   }
 
-  .feature-visual-difficulty {
-    width: 100%;
-  }
-
-  .feature-visual-records {
-    width: 100%;
-  }
-
   .feature-visual img {
     transform: scale(1.08);
   }
@@ -1537,6 +1427,328 @@ html[lang="ja"] .policy-item h2 {
   .support-contact h2,
   .qa-item h2 {
     font-size: 1.34rem;
+  }
+}
+
+/* A book spans two columns. Only read segment coordinates when WebKit
+   actually reports two panes. A normal viewport uses a centered gutter. */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --left-edge: env(viewport-segment-right 0 0, 50vw);
+    --right-edge: env(viewport-segment-left 1 0, 50vw);
+  }
+}
+
+@media (min-width: 641px) and (max-width: 960px) and (orientation: landscape),
+  (min-width: 641px) and (horizontal-viewport-segments: 2) {
+  .hero,
+  .simple-section,
+  .document-page {
+    width: calc(100% - 48px);
+  }
+
+  .hero,
+  .simple-section,
+  .document-hero,
+  .feature-row,
+  .support-contact,
+  .qa-item,
+  .policy-item {
+    /* Leave 24px on both sides of each pane, including the crease. */
+    grid-template-columns: minmax(0, calc(var(--left-edge, 50vw) - 48px)) minmax(0, 1fr);
+    column-gap: calc(48px + var(--right-edge, 50vw) - var(--left-edge, 50vw));
+    align-items: start;
+  }
+
+  .hero {
+    min-height: 100svh;
+    row-gap: 16px;
+    padding: 52px 0 max(24px, env(safe-area-inset-bottom));
+  }
+
+  .hero h1 {
+    font-size: 6.4vw;
+  }
+
+  .hero-copy {
+    gap: 12px;
+  }
+
+  .hero-download {
+    gap: 16px;
+  }
+
+  .app-store-badge {
+    min-width: 0;
+  }
+
+  .hero-qr {
+    flex: none;
+    width: 8vw;
+    height: auto;
+  }
+
+  .device-area {
+    align-self: center;
+    --stage-height: calc(100svh - 148px);
+  }
+
+  .document-hero {
+    max-width: none;
+  }
+
+  .document-hero h1 {
+    grid-column: 1;
+  }
+
+  .document-hero > p:not(.overline),
+  .policy-item > :not(h2) {
+    grid-column: 2;
+  }
+
+  .feature-row {
+    row-gap: 10px;
+  }
+
+  .feature-visual {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .feature-row > span {
+    align-self: end;
+  }
+}
+
+/* Safari reports vertical segment edges in document coordinates. They move
+   on scroll, so size the rows from the small viewport and reserve space
+   for the toolbar above the upper pane, with or without a tab strip. */
+@media (min-width: 560px) and (max-width: 960px) and (orientation: portrait),
+  (min-width: 560px) and (vertical-viewport-segments: 2) {
+  :root {
+    --upper: calc(50svh - 54px);
+  }
+
+  .hero {
+    --lower: calc(100svh - var(--upper));
+    --download: 108px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      minmax(min-content, calc(var(--upper) - var(--download)))
+      var(--download)
+      minmax(min-content, var(--lower));
+    row-gap: 0;
+    justify-items: center;
+    padding: 0;
+  }
+
+  .hero-copy {
+    justify-items: center;
+    gap: 9px;
+    padding: 24px 0 0;
+    text-align: center;
+  }
+
+  .hero-body {
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .release-link {
+    justify-self: center;
+  }
+
+  .hero-download {
+    grid-row: 2;
+    align-self: center;
+    margin: 0 0 24px;
+    gap: 16px;
+  }
+
+  .app-store-badge img {
+    max-width: 194px;
+  }
+
+  .hero-qr {
+    width: 64px;
+    height: 64px;
+  }
+
+  .device-area {
+    grid-column: 1;
+    grid-row: 3;
+    --stage-height: calc(var(--lower) - 130px);
+    padding: 28px 0 max(36px, env(safe-area-inset-bottom));
+  }
+
+  .document-page,
+  .simple-section {
+    padding-top: 0;
+  }
+
+  .simple-section {
+    align-content: start;
+    row-gap: 32px;
+  }
+
+  .section-copy,
+  .document-hero {
+    min-height: var(--upper);
+    margin-bottom: 0;
+    padding: 44px 0 24px;
+    align-content: center;
+  }
+}
+
+/* On a short landscape screen, keep the preview beside the introduction. */
+@media (min-width: 560px) and (max-width: 759px) and (orientation: landscape),
+  (min-width: 760px) and (max-width: 960px) and (max-height: 500px) {
+  .hero {
+    min-height: 100svh;
+    padding-block: 48px 16px;
+    row-gap: 12px;
+  }
+
+  .hero h1 {
+    font-size: 5.75vw;
+  }
+
+  .hero-copy {
+    gap: 8px;
+  }
+
+  .hero-title {
+    font-size: 1.25rem;
+  }
+
+  .hero-body {
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+
+  .app-store-badge img {
+    max-width: 166px;
+  }
+
+  .hero-qr {
+    display: none;
+  }
+
+  .device-area {
+    --stage-height: calc(100svh - 126px);
+  }
+
+  .device-controls {
+    width: min(276px, 100%);
+  }
+}
+
+@media (min-width: 560px) and (max-width: 640px) and (orientation: landscape) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 16px;
+  }
+}
+
+@media (max-width: 559px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    row-gap: 22px;
+    padding: 52px 0 56px;
+  }
+
+  .hero-copy {
+    gap: 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.65rem, 13.5vw, 3.75rem);
+  }
+
+  .device-area {
+    grid-area: 2 / 1;
+  }
+
+  .hero-download {
+    grid-row: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: -8px;
+  }
+
+  .app-store-badge img {
+    max-width: min(265px, calc(100vw - 48px));
+  }
+
+  .hero-qr {
+    display: none;
+  }
+}
+
+/* A short outer window has room for both actions on the same line. */
+@media (max-width: 559px) and (max-height: 720px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 24px 0;
+    row-gap: 8px;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero-copy > :not(.release-link),
+  .device-area {
+    grid-column: 1 / -1;
+  }
+
+  .hero .overline,
+  .hero h1 {
+    justify-self: start;
+    max-width: calc(100% - 48px);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.35rem, 11.5vw, 3.2rem);
+  }
+
+  .hero-title {
+    font-size: 1.35rem;
+  }
+
+  .hero-body {
+    line-height: 1.44;
+    margin-bottom: 0;
+  }
+
+  .device-area {
+    grid-row: auto;
+    gap: 6px;
+    --stage-height: calc(100svh - 327px);
+  }
+
+  .release-link,
+  .hero-download {
+    order: 1;
+    grid-area: auto;
+    place-self: center;
+    text-align: center;
+    align-content: center;
+    min-height: 44px;
+    margin: 6px 0 0;
+  }
+
+  .app-store-badge {
+    width: min(155px, 100%);
+    min-height: 44px;
+  }
+
+  .app-store-badge img {
+    max-width: 100%;
+    max-height: 48px;
   }
 }
 
