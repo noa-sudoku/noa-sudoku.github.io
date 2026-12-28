@@ -1,18 +1,27 @@
-import { resolve } from "node:path";
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { defineConfig, normalizePath } from "vite"
+import { pages, renderPage } from "./src/pages"
+
+const routes = new Map(pages.map(page => [
+  normalizePath(resolve(__dirname, page === "home" ? "." : page, "index.html")), page
+]))
 
 export default defineConfig({
-  base: "/",
-  plugins: [react()],
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(__dirname, "index.html"),
-        features: resolve(__dirname, "features/index.html"),
-        support: resolve(__dirname, "support/index.html"),
-        privacy: resolve(__dirname, "privacy/index.html")
+  plugins: [{
+    name: "noa-static-pages",
+    transformIndexHtml: {
+      order: "pre",
+      handler(meta, { filename }) {
+        const page = routes.get(normalizePath(filename))
+        if (!page) return
+        const layout = readFileSync(resolve(__dirname, "src/document.html"), "utf8")
+        return layout.replace("<!--meta-->", () => meta).replace("<!--content-->", () => renderPage(page))
       }
     }
+  }],
+  build: {
+    modulePreload: false,
+    rollupOptions: { input: [...routes.keys()] }
   }
-});
+})
