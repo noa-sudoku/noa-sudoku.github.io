@@ -9,6 +9,7 @@ const languages = ["ko", "en", "ja"]
 const themes = ["light", "dark"]
 const poses = [[382,580], [594,368], [385,571], [951,585], [951,537], [669,819], [669,867]]
 let browser, server, origin
+const home = lang => origin + (lang === "ko" ? "/" : "/" + lang + "/")
 
 before(async () => {
   server = await preview({ preview: { host: "127.0.0.1", port: 0, open: false }, logLevel: "error" })
@@ -20,8 +21,8 @@ after(async () => {
   await server?.close()
 })
 
-async function open(t, locale, colorScheme, viewport = { width: 1280, height: 820 }) {
-  const p = await browser.newPage({ locale, viewport, colorScheme, reducedMotion: "reduce", hasTouch: true })
+async function open(t, locale, colorScheme, viewport = { width: 1280, height: 820 }, javaScriptEnabled = true) {
+  const p = await browser.newPage({ locale, viewport, colorScheme, javaScriptEnabled, reducedMotion: "reduce", hasTouch: true })
   const errors = []
   p.setDefaultTimeout(8000)
   p.on("pageerror", error => errors.push(error.message))
@@ -59,14 +60,15 @@ for (const failure of ["getter", "read", "write"]) {
       if (mode === "getter") Object.defineProperty(window, "localStorage", { get: deny })
       else Storage.prototype[mode === "read" ? "getItem" : "setItem"] = deny
     }, failure)
-    await p.goto(origin)
+    await p.goto(home("ja"))
     await p.locator("h1").waitFor()
     assert.equal(await p.locator("html").getAttribute("lang"), "ja")
     await p.locator(".theme-switch").click()
-    await p.locator('.language-switch button[lang="en"]').click()
+    await p.locator('.language-switch a[lang="en"]').click()
+    await p.waitForURL(home("en"))
     assert.equal(await p.locator("html").getAttribute("data-theme"), "light")
     assert.equal(await p.locator("html").getAttribute("lang"), "en")
-    await p.locator('.page-tabs [href="/support/"]').click()
+    await p.locator('.page-tabs [href="/en/support/"]').click()
     await p.locator('.support-contact a[href^="mailto:"]').waitFor()
   })
 }
@@ -101,7 +103,7 @@ for (const start of languages) for (const scheme of themes) {
     const p = await open(t, start, scheme)
     const assets = []
     p.on("request", req => assets.push(new URL(req.url()).pathname))
-    await p.goto(origin)
+    await p.goto(home(start))
     await p.locator(".device-duo").waitFor()
     assert.ok(!assets.some(url => /duo-swapped|iphone-15|\/(game|home)-/.test(url)))
     const check = async (lang, theme, kinds) => {
@@ -179,7 +181,7 @@ test("Cancelling a press never commits a swap. Keyboard activation still toggles
   const p = await open(t, "en", "dark")
   const requests = []
   p.on("request", r => { if (r.url().includes("/duo-swapped-")) requests.push(r.url()) })
-  await p.goto(origin)
+  await p.goto(home("en"))
   const button = p.locator(".swap-panels"), screen = p.locator(".device-screen")
   const original = await screen.getAttribute("src")
   const { x, y } = await button.boundingBox()
@@ -325,7 +327,7 @@ for (const [i, lang] of languages.entries()) {
     const seed = Number(process.env.SEED || 20261229) + i
     const violations = []
     for (const route of ["/", "/features/", "/privacy/", "/support/"]) {
-      await p.goto(origin + route)
+      await p.goto(home(lang) + route.slice(1))
       await p.locator("main h1").waitFor()
       for (const [width,height] of viewports(seed)) {
         await p.setViewportSize({width,height})
@@ -342,7 +344,7 @@ for (const [i, lang] of languages.entries()) {
 
 test("Viewport and content width may differ by a scrollbar", async t => {
   const p = await open(t, "ja", "light")
-  await p.goto(origin)
+  await p.goto(home("ja"))
   // Reserve the same gutter on runners whose system scrollbars normally overlay the page.
   for (const gutter of [0.5, 12, 17, 24]) {
     await p.locator("body").evaluate((el, n) => { el.style.width = `calc(100% - ${n}px)` }, gutter)
@@ -363,70 +365,133 @@ test("Viewport and content width may differ by a scrollbar", async t => {
   }
 })
 
-test("Every preview state and one-step action, then a reload and a route change", async t => {
-  const p = await open(t, "ko", "light")
-  await p.goto(origin)
-  // Exercise native inputs, including changes made while the swapped Duo is hidden.
-  const result = await p.evaluate(langs => {
-    const q = s => document.querySelector(s)
-    const actions = {
-      lang: lang => q(`.language-switch [lang="${lang}"]`).click(),
-      theme: () => q(".theme-switch").click(),
-      size: n => q(`input[name="number-size"][value="${n}"]`).click(),
-      device: n => q(`input[name="device"][value="${n}"]`).click(),
-      swapped: () => q(".swap-panels").click()
-    }
-    function check({lang, theme, size, device, swapped}) {
-      const expected = device ? [swapped ? "duo-swapped" : "duo"] : ["game", "home"]
-      const screens = [...document.querySelectorAll(".device-screen")]
-      if (q('input[name="number-size"]:checked').value !== String(size)
-        || q('input[name="device"]:checked').value !== String(device)
-        || q('.language-switch [aria-pressed="true"]').lang !== lang
-        || q(".theme-switch").ariaPressed !== String(theme === "dark")
-        || q(".swap-panels")?.ariaPressed !== (device ? String(swapped) : undefined)
-        || document.documentElement.lang !== lang || document.documentElement.dataset.theme !== theme
-        || screens.length !== expected.length
-        || screens.some((im,i) => !im.src.includes(`/assets/${expected[i]}-${lang}-${theme}.webp`))) {
-        throw Error(JSON.stringify({lang, theme, size, device, swapped}))
+test("Static pages work without JavaScript, including compact navigation and store badges", async t => {
+  for (const lang of languages) {
+    const p = await open(t, "es", "light", {width: 382, height: 580}, false)
+    for (const path of ["", "features/", "support/", "privacy/"]) {
+      const url = home(lang) + path
+      const response = await p.goto(url)
+      assert.equal(response.status(), 200)
+      assert.equal(p.url(), url)
+      assert.equal(await p.locator("html").getAttribute("lang"), lang)
+      assert.equal(await p.locator('link[rel="canonical"]').getAttribute("href"), url.replace(origin,"https://noa-sudoku.github.io"))
+      assert.equal(await p.locator("main h1:visible").count(), 1)
+      assert.ok((await p.locator("main").innerText()).length > 120)
+      assert.equal(await p.locator(".page-tabs a:visible").count(), 4)
+      assert.equal(await p.locator(".language-switch a:visible").count(), 3)
+      assert.equal(await p.locator("button:visible").count(), 0)
+      if (!path) {
+        assert.ok(await p.locator(".app-store-badge img").evaluate(im => im.complete && im.naturalWidth > 0))
+        assert.ok(await p.locator(".device-duo img.device-screen").evaluate(im => im.naturalWidth === 2853))
+      }
+      if (path === "support/") {
+        const data = JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())
+        const visible = await p.locator(".qa-item").evaluateAll(rows => rows.map(r => [r.querySelector("h2").innerText,r.querySelector("p").innerText]))
+        assert.deepEqual(data.mainEntity.map(q=>[q.name, q.acceptedAnswer.text]), visible)
       }
     }
-    let states = 0, transitions = 0
-    for (const swapped of [false, true]) for (const lang of langs) for (const theme of ["light","dark"]) {
+    await p.locator(".page-tabs a").nth(1).click()
+    assert.equal(p.url(), home(lang) + "features/")
+    const next = languages[(languages.indexOf(lang)+1)%3]
+    await p.locator(`.language-switch [lang="${next}"]`).click()
+    assert.equal(p.url(), home(next) + "features/")
+  }
+})
+
+test("Compact language links keep the current section and drawer, shared URLs win over storage", async t => {
+  const p = await open(t, "ja-JP", "dark", {width: 320, height: 568})
+  await p.goto(origin)
+  const shortcut = await p.locator(".language-shortcut").boundingBox()
+  const title = await p.locator("h1").boundingBox()
+  assert.ok(shortcut.y + shortcut.height <= title.y)
+  await p.setViewportSize({width: 382, height: 580})
+  await p.goto(origin + "/#whats-new")
+  assert.equal(await p.locator("html").getAttribute("lang"), "ko")
+  await p.locator(".language-shortcut").tap()
+  await p.waitForURL(home("ja") + "#whats-new")
+  await p.locator(".menu-button").tap()
+  await p.locator('.language-switch [lang="en"]').tap()
+  await p.waitForURL(home("en") + "#whats-new")
+  assert.ok(await p.locator(".site-menu").isVisible())
+  assert.equal(await p.locator("main").evaluate(el => el.inert), true)
+  await p.keyboard.press("Escape")
+  await p.goto(home("ja") + "support/")
+  assert.equal(await p.locator("html").getAttribute("lang"), "ja")
+  assert.equal(await p.locator(".language-shortcut").getAttribute("lang"), "en")
+  await p.locator(".language-shortcut").tap()
+  await p.waitForURL(home("en") + "support/")
+  await p.goBack()
+  assert.equal(p.url(), home("ja") + "support/")
+  assert.equal(await p.locator("html").getAttribute("lang"), "ja")
+})
+
+test("Every preview state and one-step action, then a reload and a route change", async t => {
+  const p = await open(t, "ko", "light")
+  const check = ({lang, theme, size, device, swapped}) => {
+    const q = s => document.querySelector(s)
+    const expected = device ? [swapped ? "duo-swapped" : "duo"] : ["game", "home"]
+    const screens = [...document.querySelectorAll(".device-screen")]
+    if (q('input[name="number-size"]:checked').value !== String(size)
+      || q('input[name="device"]:checked').value !== String(device)
+      || q('.language-switch [aria-current]').lang !== lang
+      || q(".theme-switch").ariaPressed !== String(theme === "dark")
+      || q(".swap-panels")?.ariaPressed !== (device ? String(swapped) : undefined)
+      || document.documentElement.lang !== lang || document.documentElement.dataset.theme !== theme
+      || screens.length !== expected.length
+      || screens.some((im,i) => !im.src.includes(`/assets/${expected[i]}-${lang}-${theme}.webp`))) {
+      throw Error(JSON.stringify({lang, theme, size, device, swapped}))
+    }
+  }
+  const act = ([key, value]) => {
+    const button = {theme: ".theme-switch", swapped: ".swap-panels",
+      device: `input[name="device"][value="${value}"]`, size: `input[name="number-size"][value="${value}"]`}[key]
+    document.querySelector(button).click()
+  }
+  const change = async (key, value) => {
+    if (key !== "lang") return p.evaluate(act, [key, value])
+    await p.locator(`.language-switch [lang="${value}"]`).click()
+    await p.waitForURL(home(value))
+  }
+  let states = 0, transitions = 0
+  for (const lang of languages) {
+    await p.goto(home(lang))
+    for (const theme of themes) for (const swapped of [false,true]) {
       for (const size of [2,1,0]) for (const device of [0,1]) {
         const state = {lang, theme, size, device, swapped}
-        actions.device(1)
-        if (q(".swap-panels").ariaPressed !== String(swapped)) actions.swapped()
-        actions.lang(lang)
-        if (document.documentElement.dataset.theme !== theme) actions.theme()
-        actions.size(size)
-        actions.device(device)
-        check(state)
+        await p.evaluate(({theme,swapped,device,size}) => {
+          const q = s => document.querySelector(s)
+          q('input[name="device"][value="1"]').click()
+          if (q(".swap-panels").ariaPressed !== String(swapped)) q(".swap-panels").click()
+          if (document.documentElement.dataset.theme !== theme) q(".theme-switch").click()
+          q(`input[name="number-size"][value="${size}"]`).click()
+          q(`input[name="device"][value="${device}"]`).click()
+        }, state)
+        await p.evaluate(check, state)
         states++
-        const next = {lang: langs, theme: [theme === "light" ? "dark" : "light"],
+        const next = {lang: languages, theme: [theme === "light" ? "dark" : "light"],
           size: [0,1,2], device: [0,1], swapped: device ? [!swapped] : []}
         for (const [key, values] of Object.entries(next)) for (const v of values) {
-          actions[key](v)
+          await change(key, v)
           const changed = { ...state, [key]: v }
-          check(changed)
+          await p.evaluate(check, changed)
           if (!changed.device) {
-            actions.device(1)
-            check({...changed, device: 1})
-            actions.device(0)
+            await change("device", 1)
+            await p.evaluate(check, {...changed, device:1})
+            await change("device", 0)
           }
-          actions[key](state[key])
-          check(state)
+          await change(key, state[key])
+          await p.evaluate(check, state)
           transitions++
         }
       }
     }
-    return {states, transitions}
-  }, languages)
-  assert.deepEqual(result, {states: 72, transitions: 684})
+  }
+  assert.deepEqual({states, transitions}, {states: 72, transitions: 684})
   await p.reload()
   await p.locator("h1").waitFor()
   assert.equal(await p.locator("html").getAttribute("lang"), "ja")
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark")
-  await p.locator('.page-tabs [href="/privacy/"]').click()
+  await p.locator('.page-tabs [href="/ja/privacy/"]').click()
   await p.locator(".policy-list").waitFor()
   assert.equal(await p.locator("html").getAttribute("lang"), "ja")
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark")

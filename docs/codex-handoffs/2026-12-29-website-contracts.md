@@ -2,16 +2,24 @@
 
 Baseline [0479d75](https://github.com/noa-sudoku/noa-sudoku.github.io/commit/0479d75c795741184d220e1dc6c7e8123379f320), after the Duo layout change. Scope covers the static site and its macOS illustration generator. App code, Store metadata and shipped artwork are unchanged.
 
+## Search update after PR #12
+
+The measurements below describe the earlier template implementation. The new build uses one [HTML shell](../../index.html) and emits 12 localized files from [the route table](../../src/site.tsx). Each contains its own visible page, canonical URL and alternate links. English is the fallback for unmatched search languages. A shared URL retains its language even when device settings differ.
+
+Direct language links work without scripts. With scripts, a temporary fragment carries the open menu, release anchor, theme and preview selections across page loads, including when storage is denied. The destination consumes it before restoring focus. Wait for the final URL when testing. Check a 320px window with a different browser language for overlap with the shortcut.
+
+After deployment compare the 12 URLs with the public sitemap, check all three App Store badge destinations, then check ownership and submit the sitemap in Search Console. A successful Pages run and HTTP 200 responses do not establish indexing or AI citations.
+
 ## Maintenance
 
-- Vite expands each route's metadata into the shared document. React renders three localized templates at build time. Browser code chooses a template, mounts one device preview and preserves native radio selections across language changes. Use Vite to preview a source checkout.
+- React renders one translation per URL at build time. Browser code only mounts the interactive device preview and controls. Use Vite to preview a source checkout.
 - Do not cache or bundle all mockups. The opposite screen starts decoding on a primary press. A cancelled press may fetch that image but leaves both the current screen and accessibility state alone. Keyboard activation follows the same click path.
 - Keep the mode decision on a single named container. A physical fold overrides the aspect-ratio fallback. Use the content width on both sides of each breakpoint. A negative query for an unsupported viewport feature failed in WebKit. Do not mix the viewport width with the container width at 560px.
 - The Swift script decodes each of six bases once. Keep the premultiplied channel rounding order. Compare old and new generators on the same machine because installed fonts change label pixels. Never run comparison builds directly over the shipping assets.
 
 ## Building and testing
 
-Use Node 24. Vite turns the four entry files, [shared document](../../src/document.html) and [localized JSX](../../src/pages.tsx) into static pages at build time. Edit [copy](../../src/content.ts) for translations and [main.ts](../../src/main.ts) for browser interactions. The entry files contain metadata, so use `npm run dev` or serve the built `dist/` directory.
+Use Node 24. Vite turns the shared document and [localized JSX](../../src/pages.tsx) into static pages at build time. Edit [copy](../../src/content.ts) for translations and [main.ts](../../src/main.ts) for browser interactions. Use `npm run dev` or serve the built `dist/` directory.
 
 ```sh
 npm ci
@@ -41,7 +49,7 @@ PW="$qa/node_modules/playwright" npm run test:webkit
 |---|---|
 | `5acfb4c` | Each route has a favicon and touch icon. Declared PNG dimensions match the delivered files. |
 | `a67a5c3`, `8f0759f` | Japanese uses natural line breaking. A list of any length has borders between rows only. |
-| `a65d781`, `af3c829` | Locale, saved preference, theme, store country, release data, localized screens and number size agree. All four routes carry the expected metadata and assets. |
+| `a65d781`, `af3c829` | Locale, saved preference, theme, store country, release data, localized screens and number size agree. All 12 routes carry the expected metadata and assets. |
 | `3e5b510` through `2dd364f` | Six illustrations per locale retain their aspect, transparent area, visible ink, white outlines and dark appearance. The Swift oracle covers all 32,896 reachable pairs of minimum and channel bytes. |
 | `46dc695` | Preview choices have 72 states with 684 available single steps. The DOM test checks each step and its inverse, including the hidden Duo swap state. Hover does not request the other screen. For the six pairs of 2853 × 2007 captures the board moves from (44, 258) to (976, 258). The inner 1572px square must match exactly. Four pixels around the edge allow a channel delta of four. Recheck the crop if the screenshots change. |
 | `0479d75` | Split, book, stand, folded and full viewports preserve a usable hero, gaps, control placement and swap state. Browser tests include seeded intermediate sizes. |

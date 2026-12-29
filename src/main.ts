@@ -7,8 +7,10 @@ const template = (selector: string) => document.querySelector<HTMLTemplateElemen
 const menuIsOpen = () => !!root.querySelector(".site-header.is-open")
 const savedTheme = preference("noa-theme")
 const savedLang = preference("noa-lang")
-let theme = initialTheme(savedTheme, matchMedia("(prefers-color-scheme: dark)").matches)
-let swapped = false
+// A one-use fragment preserves the preview on real language links even when storage is disabled.
+const transfer = location.hash.startsWith("#display=") ? new URLSearchParams(location.hash.slice(1)) : null
+let theme = initialTheme(transfer?.get("display") ?? savedTheme, matchMedia("(prefers-color-scheme: dark)").matches)
+let swapped = transfer?.has("swapped") ?? false
 
 function screenURL(img: HTMLImageElement, reversed: boolean) {
   return (reversed ? img.dataset.swapped : img.dataset.src)!.replace("{theme}", theme)
@@ -62,42 +64,54 @@ function menu(open: boolean) {
   find("main").inert = find("footer").inert = open
 }
 
-function showLanguage(lang: Lang) {
-  // Restore native radio state when replacing translated markup.
-  const choices = [...root.querySelectorAll<HTMLInputElement>("input:checked")]
-  const open = menuIsOpen()
-  const localized = template(`template[lang="${lang}"]`)
-  html.lang = lang
-  document.title = localized.dataset.title!
-  root.replaceChildren(localized.content.cloneNode(true))
-  for (const input of choices) find<HTMLInputElement>(`input[name="${input.name}"][value="${input.value}"]`).checked = true
-  showTheme()
-  if (root.querySelector(".device-area")) {
-    find(".device-options").onchange = showDevice
-    showDevice()
-  }
-  menu(open)
-  find(".menu-button").onclick = () => menu(!menuIsOpen())
-  find(".theme-switch").onclick = () => {
-    theme = theme === "dark" ? "light" : "dark"
-    showTheme()
-    preference("noa-theme", theme)
-  }
-  for (const button of root.querySelectorAll<HTMLButtonElement>(".language-switch button")) {
-    button.onclick = () => {
-      const selected = button.lang as Lang
-      if (selected === lang) return
-      showLanguage(selected)
-      find('.language-switch [aria-pressed="true"]').focus({ preventScroll: true })
-      preference("noa-lang", selected)
+// A shared URL always opens in its own language. Offer the visitor's preferred
+// language directly on compact screens where the regular links are in the menu.
+const preferred = initialLanguage(savedLang, navigator.language)
+const languages = find(".language-switch")
+if (preferred !== html.lang) {
+  const shortcut = find<HTMLAnchorElement>(`.language-switch [lang="${preferred}"]`).cloneNode(true) as HTMLAnchorElement
+  shortcut.className = "language-shortcut"
+  shortcut.textContent = shortcut.getAttribute("aria-label")
+  find(".site-header").append(shortcut)
+}
+for (const link of root.querySelectorAll<HTMLAnchorElement>("a[hreflang]")) {
+  link.onclick = event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    preference("noa-lang", link.lang as Lang)
+    if (link.lang === html.lang) {
+      root.querySelector(".language-shortcut")?.remove()
+      return
     }
+    const state = new URLSearchParams({ display: theme })
+    if (menuIsOpen()) state.set("menu", "1")
+    if (swapped) state.set("swapped", "1")
+    if (location.hash === "#whats-new") state.set("release", "1")
+    for (const input of root.querySelectorAll<HTMLInputElement>("input:checked")) state.set(input.name, input.value)
+    location.assign(link.href + "#" + state)
   }
 }
 
-const lang = initialLanguage(savedLang, navigator.language)
-showLanguage(lang)
-if (lang !== savedLang) preference("noa-lang", lang)
-if (theme !== savedTheme) preference("noa-theme", theme)
+if (transfer) {
+  history.replaceState(null, "", location.pathname + location.search + (transfer.has("release") ? "#whats-new" : ""))
+  for (const input of root.querySelectorAll<HTMLInputElement>("input[type=radio]")) {
+    if (input.value === transfer.get(input.name)) input.checked = true
+  }
+}
+showTheme()
+if (root.querySelector(".device-area")) {
+  find(".device-options").onchange = showDevice
+  showDevice()
+}
+find(".menu-button").onclick = () => menu(!menuIsOpen())
+find(".theme-switch").onclick = () => {
+  theme = theme === "dark" ? "light" : "dark"
+  showTheme()
+  preference("noa-theme", theme)
+}
+if (transfer?.has("menu") && find(".menu-button").offsetWidth) menu(true)
+if (transfer) languages.querySelector<HTMLElement>("[aria-current]")!.focus({ preventScroll: true })
+if (!transfer && theme !== savedTheme) preference("noa-theme", theme)
 
 const fonts = document.querySelector<HTMLLinkElement>("#fonts")!
 const applyFonts = () => { fonts.media = "all" }

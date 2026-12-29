@@ -1,6 +1,6 @@
 # Noa Sudoku Website
 
-Official website for Noa Sudoku.
+Official website for Noa Sudoku. [한국어](https://noa-sudoku.github.io/) · [English](https://noa-sudoku.github.io/en/) · [日本語](https://noa-sudoku.github.io/ja/)
 
 - Website: https://noa-sudoku.github.io/
 - App Store: https://apple.co/4ed2g25
@@ -48,7 +48,7 @@ This is the official website for Noa Sudoku.
 
 Noa Sudoku is an ad-free Sudoku app for iPhone and iPad. The site provides the app overview, feature introduction, support page, and privacy policy without adding extra marketing noise.
 
-### [What’s new in 1.8.6](https://noa-sudoku.github.io/#whats-new)
+### [What’s new in 1.8.6](https://noa-sudoku.github.io/en/#whats-new)
 
 With 3,500 new puzzles, regular games now offer 7,500 puzzles across five levels, 1,500 per level. The daily challenge keeps its existing puzzles and completion history.
 
@@ -83,7 +83,7 @@ Noa Sudoku公式Webサイトです。
 
 Noa Sudokuは、広告なしで数独に集中できるiPhone、iPad向けの数独アプリです。このサイトでは、アプリ紹介、機能紹介、サポート、プライバシーポリシーを提供します。
 
-### [1.8.6の新機能](https://noa-sudoku.github.io/#whats-new)
+### [1.8.6の新機能](https://noa-sudoku.github.io/ja/#whats-new)
 
 通常のゲームに3,500問を追加し、5段階の難易度に各1,500問、合計7,500問を用意しました。デイリーチャレンジの日付ごとの問題とクリア記録はそのままです。
 
@@ -124,7 +124,15 @@ On iPhone Duo, the website places the introduction and preview on opposite sides
 
 Check the closed display in both orientations, a narrow split window, book and tabletop poses, and both full-screen orientations. Switch the board and keypad, then rotate and fold without reloading. With Safari’s tab strip visible, follow the release link and confirm the number size controls stay reachable.
 
-Use Node 24 with `npm ci`, `npm run build`, `npm test` and `npm run preview` to check all four pages. Test the [release link](https://noa-sudoku.github.io/#whats-new) on a fresh visit, then try both devices, swap the Duo panels and check number sizes, language and both themes. Merging to `main` runs the [Pages workflow](.github/workflows/deploy-pages.yml). See the [verification guide](docs/codex-handoffs/2026-12-29-website-contracts.md#building-and-testing) for the WebKit, Z3 and macOS checks.
+### Search and language links
+
+Vite renders four pages per language into plain HTML. The original URLs serve Korean. Prefix any path with `/en` or `/ja` for English or Japanese. Use the translated URL when sharing support and privacy links. The language menu always links to the equivalent page. On compact screens, a shortcut offers the preferred language when it differs from the URL.
+
+[Site metadata and routes](src/site.tsx) supply each canonical URL, reciprocal language links, localized link previews and JSON-LD. The [build](vite.config.ts) generates [sitemap.xml](https://noa-sudoku.github.io/sitemap.xml) from those routes. Keep [robots.txt](public/robots.txt) aligned with the production origin. Edit [support answers](src/content.ts) once for both visible text and structured data. Check storefront pricing before changing the free offer. Keep release-specific features separate from current App Store availability.
+
+### Verification
+
+Use Node 24 with `npm ci`, `npm run build`, `npm test` and `npm run preview` to check all 12 URLs. Check that navigation, the main text and download links still work with JavaScript disabled. Test the [release link](https://noa-sudoku.github.io/#whats-new) on a fresh visit, then try both devices, swap the Duo panels and check number sizes, language and both themes. Merging to `main` runs the [Pages workflow](.github/workflows/deploy-pages.yml). See the [verification guide](docs/codex-handoffs/2026-12-29-website-contracts.md#building-and-testing) for the WebKit, Z3 and macOS checks.
 
 ## Illustration Credits
 
