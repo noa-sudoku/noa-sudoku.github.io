@@ -76,6 +76,7 @@ export function renderHead({ page, lang }: Route) {
   return renderToStaticMarkup(<>
     <title>{title}</title>
     <meta name="description" content={description}/>
+    {page === "home" && lang === "ko" && <meta name="google-site-verification" content="9o3u0Gf5aZ7pZyK_S9ypMPsHnGHCYQSb3dgLUOmd3jE"/>}
     <meta name="apple-itunes-app" content={`app-id=${APP_ID}, app-argument=${STORE}`}/>
     <link rel="canonical" href={url}/>
     {languages.map(code => <link key={code} rel="alternate" hrefLang={code} href={origin + pathFor(page, code)}/>)}
