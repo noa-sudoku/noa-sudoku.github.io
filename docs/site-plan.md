@@ -7,7 +7,7 @@ Target URL: `https://noa-sudoku.github.io/`
 ## Goals
 
 - Build an official static website for Noa Sudoku.
-- Provide Korean and English content across the public site.
+- Provide Korean, English and Japanese content across the public site.
 - Include App Store-ready policy pages, especially a stable privacy policy URL.
 - Work well on desktop, tablet, and mobile.
 - Support light and dark mode.
@@ -45,7 +45,7 @@ Sections:
 
 - Hero
   - App name
-  - Korean and English one-line value proposition
+  - Localized one-line value proposition
   - App Store button
   - Animated Sudoku board visual
 - Product highlights
@@ -77,7 +77,7 @@ Purpose: App Store privacy policy URL.
 
 Content requirements:
 
-- Korean and English versions on the same page.
+- Korean, English and Japanese versions linked from each page.
 - Last updated date.
 - Data collection summary.
 - No third-party ads.
@@ -95,7 +95,7 @@ Purpose: Public support URL for App Store and users.
 
 Content requirements:
 
-- Korean and English versions on the same page.
+- Korean, English and Japanese versions linked from each page.
 - Support email: `iam@xoghks.com`.
 - Bug report checklist:
   - App version
@@ -115,7 +115,7 @@ Purpose: Feature overview page for users who want to understand the app before d
 
 Content requirements:
 
-- Korean and English versions through the site language toggle.
+- Language links to Korean, English and Japanese versions.
 - Feature rows with simple visuals matching the calm site style.
 - No third-party or Apple-owned logos beyond approved App Store badge usage.
 
@@ -127,22 +127,9 @@ Content requirements:
 
 Do not build these in the first pass unless needed.
 
-## Bilingual Strategy
+## Localized routes
 
-First version:
-
-- Keep one route per page and switch Korean/English with the site language toggle.
-- Keep all key legal/support URLs stable regardless of selected language.
-
-Later version:
-
-- Add dedicated localized routes:
-  - `/ko/`
-  - `/en/`
-  - `/ko/privacy/`
-  - `/en/privacy/`
-
-For the first release, same-page bilingual content is simpler and safer for App Store review because one URL contains both languages.
+The home, features, privacy and support pages each have Korean, English and Japanese URLs. Keep the original Korean paths stable. Add `/en` and `/ja` before the same paths for the other languages. Preserve the selected page and release anchor across language changes. Keep text, navigation and download links available without JavaScript.
 
 ## Visual Direction
 
@@ -313,7 +300,8 @@ Asset source candidates:
 - Keep color contrast AA or better.
 - Add `lang` attributes where appropriate.
 - Add title and meta description.
-- Add Open Graph image later.
+- Include the app icon in Open Graph and Twitter previews.
+- Cross-link all language versions, and include each canonical URL in the sitemap.
 - Add reduced motion support.
 - Ensure keyboard navigation works.
 
@@ -337,7 +325,7 @@ Asset source candidates:
 
 ### Phase 3: Content Pages
 
-- Implement bilingual home copy.
+- Implement localized home copy.
 - Implement privacy policy page.
 - Implement support page.
 - Add footer and copyright notice.
@@ -361,7 +349,6 @@ Asset source candidates:
 ## Open Decisions
 
 - GitHub Pages deployment workflow or manual Pages configuration.
-- Optional Open Graph image.
 - Whether to use a custom domain later.
 - Which screenshots to include.
 - Whether the hero board animation should be CSS-only or React state-driven.

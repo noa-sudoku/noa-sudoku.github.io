@@ -76,7 +76,7 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
 }
 .site-brand:is(:hover, :focus-visible) { opacity: .82 }
 .site-brand:active { transform: scale(.96) }
-.menu-button, .menu-brand { display: none }
+.menu-button, .menu-brand, .language-shortcut { display: none }
 .menu-button span, .theme-switch span {
   position: absolute;
   width: 1px; height: 1px;
@@ -99,7 +99,7 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
   align-items: center;
   gap: 34px;
 }
-.page-tabs a, .preference-panel button {
+.page-tabs a, .preference-panel :is(button, a) {
   min-height: 28px;
   font-size: .76rem;
   font-weight: 850;
@@ -129,6 +129,7 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
   gap: 18px;
 }
 .language-switch { display: flex; gap: 10px }
+.language-switch a { display: grid; place-items: center; padding: 0 6px }
 .theme-switch { position: relative; display: grid; place-items: center; width: 28px; padding: 0 }
 .theme-icon { width: 21px; height: 21px; transition: transform 180ms }
 .theme-switch[aria-pressed="true"] .theme-icon { transform: rotate(-8deg) }
@@ -197,6 +198,8 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
   width: 100%;
   aspect-ratio: 6 / 5;
 }
+.device-stage noscript { width: 100% }
+:root:not([data-theme]) :is(.theme-switch, .menu-button, .device-controls) { display: none }
 .device-duo, .phone-pair, .device { position: relative }
 .device-duo { width: 100%; aspect-ratio: 3093 / 2247 }
 .phone-pair { width: 70% }
@@ -410,6 +413,20 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
   html:has(.site-header.is-open) { overflow: hidden }
   .site-header { width: 100%; padding: 0 }
   .site-brand { display: none }
+  .site-header:not(.is-open) .language-shortcut {
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    position: fixed;
+    top: 2px; right: 62px;
+    min-width: 44px; min-height: 44px;
+    padding-top: 12px;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--bg);
+    border-radius: 8px;
+  }
   .site-header.is-open::after {
     content: "";
     position: fixed;
@@ -489,12 +506,12 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
     gap: 22px;
   }
   .language-switch { gap: 4px }
-  .preference-panel button {
+  .preference-panel :is(button, a) {
     min-width: 44px; min-height: 44px;
     padding: 0;
     font-size: .82rem;
   }
-  .language-switch button[aria-pressed="true"] {
+  .language-switch a[aria-current] {
     text-decoration: underline var(--accent) 2px;
     text-underline-offset: 5px;
   }
@@ -505,6 +522,24 @@ html[lang="ja"] :is(.page-tabs a, .hero-title, .document-hero h1, h2) { line-hei
   .support-contact { grid-template-columns: 1fr; align-items: start }
   .support-contact a { justify-self: start }
   .site-footer { justify-content: flex-start; text-align: left }
+  /* Keep all links usable on small screens before or without the menu script. */
+  :root:not([data-theme]) .site-header { position: static }
+  :root:not([data-theme]) .site-menu {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 0 12px;
+    height: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    padding: 4px 12px;
+  }
+  :root:not([data-theme]) .menu-brand { display: none }
+  :root:not([data-theme]) .page-tabs { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 }
+  :root:not([data-theme]) .page-tabs a { justify-content: center; font-size: .9rem }
+  :root:not([data-theme]) .page-tabs a[aria-current] { color: var(--accent) }
 }
 
 @media (max-width: 960px) and (max-height: 500px) {

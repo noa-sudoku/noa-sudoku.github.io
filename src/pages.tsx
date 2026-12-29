@@ -1,19 +1,20 @@
 // Vite runs this file at build time. The browser only receives HTML for this route.
 import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { copy, copyright, featurePageContent, policyContent, releaseHighlights, supportContent, RELEASE, STORE, SUPPORT } from "./content"
+import { APP_ID, copy, copyright, featurePageContent, policyContent, releaseHighlights, supportContent, RELEASE, STORE, SUPPORT } from "./content"
 import { languages, type Lang } from "./preferences"
+import { pages, pathFor, storeURL, type Route } from "./site"
 
-export const pages = ["home", "features", "privacy", "support"] as const
-type Page = typeof pages[number]
 type Localized = { lang: Lang }
 const number = (i: number) => String(i + 1).padStart(2, "0")
+const languageNames = { ko: "한국어", en: "English", ja: "日本語" }
 
-function Header({ lang, page }: Localized & { page: Page }) {
+function Header({ lang, page }: Route) {
   const t = copy[lang]
+  const icon = `/assets/app-icon.png?v=${RELEASE}`
   return <header className="site-header">
-    <a className="site-brand" href="/" aria-label={`Noa Sudoku ${t.nav.home}`}>
-      <img alt="" loading="lazy" data-light={`/assets/app-icon.png?v=${RELEASE}`} data-dark={`/assets/app-icon-dark.png?v=${RELEASE}`}/>
+    <a className="site-brand" href={pathFor("home", lang)} aria-label={`Noa Sudoku ${t.nav.home}`}>
+      <img alt="" loading="lazy" src={icon} data-light={icon} data-dark={`/assets/app-icon-dark.png?v=${RELEASE}`}/>
     </a>
     <button className="menu-button" aria-expanded="false" aria-controls="site-menu">
       <span data-open={t.menu} data-close={t.close}>{t.menu}</span><i aria-hidden="true"/>
@@ -21,12 +22,13 @@ function Header({ lang, page }: Localized & { page: Page }) {
     <div className="site-menu" id="site-menu">
       <div className="menu-brand">Noa Sudoku</div>
       <nav className="page-tabs" aria-label={t.primaryNavigation}>
-        {pages.map(key => <a key={key} href={key === "home" ? "/" : `/${key}/`}
+        {pages.map(key => <a key={key} href={pathFor(key, lang)}
           aria-current={page === key ? "page" : undefined}>{t.nav[key]}</a>)}
       </nav>
       <div className="preference-panel" role="group" aria-label={t.preferences}>
         <div className="language-switch" role="group" aria-label={t.language}>
-          {languages.map(key => <button key={key} lang={key} aria-pressed={key === lang}>{key.toUpperCase()}</button>)}
+          {languages.map(key => <a key={key} lang={key} hrefLang={key} href={pathFor(page, key)}
+            aria-label={languageNames[key]} aria-current={key === lang ? "true" : undefined}>{key.toUpperCase()}</a>)}
         </div>
         <button className="theme-switch" aria-label={t.theme}>
           <span data-light={t.light} data-dark={t.dark}/>
@@ -55,7 +57,12 @@ function Devices({ lang }: Localized) {
   const t = copy[lang]
   const screen = (kind: string) => `/assets/${kind}-${lang}-{theme}.webp?v=${RELEASE}`
   return <div className="device-area">
-    <div className="device-stage" aria-live="polite" aria-atomic="true"/>
+    <div className="device-stage" aria-live="polite" aria-atomic="true">
+      <noscript><div className="device-duo">
+        <img className="device-screen" src={screen("duo").replace("{theme}", "light")} alt={t.duoAlt}/>
+        <img className="device-bezel" src="/assets/iphone-duo-inner-landscape.webp" alt=""/>
+      </div></noscript>
+    </div>
     <template className="duo">
       <div className="device-duo">
         <img className="device-screen" data-src={screen("duo")} data-swapped={screen("duo-swapped")}
@@ -84,7 +91,8 @@ function Devices({ lang }: Localized) {
 
 function Home({ lang }: Localized) {
   const t = copy[lang], { region, width, alt } = t.badge
-  const store = `https://apps.apple.com/${region}/app/id6756256696?itscg=30200&itsct=apps_box_badge&mttnsubad=6756256696`
+  const store = `${storeURL(lang)}?itscg=30200&itsct=apps_box_badge&mttnsubad=${APP_ID}`
+  const badge = `/assets/app-store/${lang}-${region}`
   return <>
     <section className="hero">
       <div className="hero-copy">
@@ -96,8 +104,8 @@ function Home({ lang }: Localized) {
       <Devices lang={lang}/>
       <div className="hero-download">
         <a className="app-store-badge" href={store} target="_blank" rel="noreferrer">
-          <img alt={alt} width={width} height="82" style={{width}}
-            data-light={`/assets/app-store/${lang}-${region}-black.svg`} data-dark={`/assets/app-store/${lang}-${region}-white.svg`}/>
+          <img alt={alt} width={width} height="82" style={{width}} loading="lazy"
+            src={`${badge}-black.svg`} data-light={`${badge}-black.svg`} data-dark={`${badge}-white.svg`}/>
         </a>
         <a className="hero-qr" href={STORE} target="_blank" rel="noreferrer">
           <img src="/assets/download-qr.jpg" loading="lazy" alt={t.qrAlt}/>
@@ -107,7 +115,7 @@ function Home({ lang }: Localized) {
     <section className="section simple-section" id="whats-new" aria-labelledby="release-heading">
       <div className="section-copy">
         <p className="overline">{t.sectionOverline}</p><h2 id="release-heading">{t.sectionTitle}</h2>
-        <p>{t.sectionBody}</p><a className="section-more" href="/features/">{t.sectionMore} <span aria-hidden="true">→</span></a>
+        <p>{t.sectionBody}</p><a className="section-more" href={pathFor("features", lang)}>{t.sectionMore} <span aria-hidden="true">→</span></a>
       </div>
       <div className="feature-list">
         {releaseHighlights.map((item,i) => <article key={item.id}>
@@ -174,15 +182,11 @@ function Privacy({ lang }: Localized) {
   </article>
 }
 
-export function renderPage(page: Page) {
-  const variants = languages.map(lang => {
-    const title = page === "privacy" ? policyContent[lang].title : copy[lang].nav[page]
-    const body = page === "home" ? <Home lang={lang}/> : page === "privacy" ? <Privacy lang={lang}/> : <Marketing lang={lang} page={page}/>
-    return <template key={lang} lang={lang} data-title={page === "home" ? "Noa Sudoku" : `Noa Sudoku ${title}`}>
-      <Header page={page} lang={lang}/>
-      <main>{body}</main>
-      <footer className="site-footer"><p>{copyright}</p></footer>
-    </template>
-  })
-  return renderToStaticMarkup(<>{variants}</>)
+export function renderPage({ page, lang }: Route) {
+  const body = page === "home" ? <Home lang={lang}/> : page === "privacy" ? <Privacy lang={lang}/> : <Marketing lang={lang} page={page}/>
+  return renderToStaticMarkup(<>
+    <Header page={page} lang={lang}/>
+    <main>{body}</main>
+    <footer className="site-footer"><p>{copyright}</p></footer>
+  </>)
 }
